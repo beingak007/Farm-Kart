@@ -7,11 +7,11 @@
 [![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=beingakstyle_farm-kart-microservice&metric=vulnerabilities)](https://sonarcloud.io/project/overview?id=beingakstyle_farm-kart-microservice)
 [![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=beingakstyle_farm-kart-microservice&metric=security_rating)](https://sonarcloud.io/project/overview?id=beingakstyle_farm-kart-microservice)
 [![Java Version](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/21/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.5-6DB33F?logo=spring-boot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.16-6DB33F?logo=spring-boot&logoColor=white)](https://spring.io/projects/spring-boot)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-A production-ready modular-monolith platform (Java 21 + Spring Boot 3.3.5) connecting farmers directly with buyers, logistics partners, warehouses, and financial institutions.
+A production-ready modular-monolith platform (Java 21 + Spring Boot 3.5.16) connecting farmers directly with buyers, logistics partners, warehouses, and financial institutions.
 
 **Architecture (2026-07):** the platform runs as **3 deployables** instead of 12. All domain modules (marketplace, farmer, buyer, logistics, warehouse, market-price, admin, product-catalog, reporting, ai-advisory) are merged into the single **Farm Kart app** on port 8080. Only two real microservices remain separate: **Notification** (async Kafka consumer + external SMS/Email/Push providers, port 8087) and **Agent** (LLM/OpenAI workload, port 8091). Domain code still lives in its own Maven modules (`-client`/`-repository`/`-service`/`-rest`), so module boundaries and ownership stay intact — only the deployment units were consolidated to cut maintenance overhead.
 
