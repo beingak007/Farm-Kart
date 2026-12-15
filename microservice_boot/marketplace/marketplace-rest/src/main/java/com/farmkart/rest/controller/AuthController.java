@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -125,5 +126,16 @@ public class AuthController {
     @Operation(summary = "Reset password with OTP", description = "Verifies reset OTP and sets a new password.")
     public ApiResponse<MessageResponse> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
         return ApiResponse.ok(authService.resetPassword(request));
+    }
+
+    @PostMapping("/logout")
+    @Operation(summary = "Log out",
+            description = "Revokes the access token sent in the Authorization header (Redis denylist) and ends the refresh token. "
+                    + "Pass allDevices=true to revoke every session of the user.")
+    public ApiResponse<MessageResponse> logout(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            @RequestParam(defaultValue = "false") boolean allDevices) {
+        String token = authorization != null && authorization.startsWith("Bearer ") ? authorization.substring(7) : null;
+        return ApiResponse.ok(authService.logout(token, allDevices));
     }
 }

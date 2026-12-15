@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
+import java.util.UUID;
 
 /**
  * Shared JWT validation/creation used by marketplace (issuer) and all microservices (validators).
@@ -32,6 +33,7 @@ public class FkJwtTokenService {
     public String generateAccessToken(Long userId, UserRoleEnum role) {
         Instant now = Instant.now();
         return Jwts.builder()
+                .id(UUID.randomUUID().toString())
                 .subject(String.valueOf(userId))
                 .claim("role", role != null ? role.name() : UserRoleEnum.CUSTOMER.name())
                 .issuedAt(Date.from(now))
@@ -48,6 +50,11 @@ public class FkJwtTokenService {
                 .getPayload();
         Long userId = Long.parseLong(claims.getSubject());
         UserRoleEnum role = UserRoleEnum.resolve(claims.get("role", String.class));
-        return new FkJwtClaims(userId, role != null ? role : UserRoleEnum.CUSTOMER);
+        return new FkJwtClaims(
+                userId,
+                role != null ? role : UserRoleEnum.CUSTOMER,
+                claims.getId(),
+                claims.getIssuedAt() != null ? claims.getIssuedAt().toInstant() : null,
+                claims.getExpiration() != null ? claims.getExpiration().toInstant() : null);
     }
 }
