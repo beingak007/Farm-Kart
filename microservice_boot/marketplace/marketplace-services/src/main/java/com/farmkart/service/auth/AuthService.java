@@ -14,7 +14,10 @@ import com.farmkart.starter.common.events.FkBaseEvent;
 import com.farmkart.starter.common.events.FkTopics;
 import com.farmkart.starter.common.events.UserRegisteredEvent;
 import com.farmkart.starter.common.exception.BusinessException;
+import com.farmkart.starter.common.security.FkJwtClaims;
+import com.farmkart.starter.common.security.FkTokenRevocationService;
 import com.farmkart.starter.common.sms.SmsGateway;
+import org.springframework.beans.factory.ObjectProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -41,6 +44,7 @@ public class AuthService {
     private final OtpService otpService;
     private final SmsGateway smsGateway;
     private final DomainEventPublisher eventPublisher;
+    private final FkTokenRevocationService tokenRevocation;
 
     public AuthService(
             UserRepository userRepository,
@@ -49,7 +53,8 @@ public class AuthService {
             JwtUtil jwtUtil,
             OtpService otpService,
             SmsGateway smsGateway,
-            DomainEventPublisher eventPublisher) {
+            DomainEventPublisher eventPublisher,
+            ObjectProvider<FkTokenRevocationService> tokenRevocationProvider) {
         this.userRepository = userRepository;
         this.refreshTokenRepository = refreshTokenRepository;
         this.passwordEncoder = passwordEncoder;
@@ -57,6 +62,7 @@ public class AuthService {
         this.otpService = otpService;
         this.smsGateway = smsGateway;
         this.eventPublisher = eventPublisher;
+        this.tokenRevocation = tokenRevocationProvider.getIfAvailable(() -> FkTokenRevocationService.NOOP);
     }
 
     @Transactional
@@ -165,6 +171,9 @@ public class AuthService {
 
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
         userRepository.save(user);
+        // a reset means the old credentials may be compromised: kill every live session
+        refreshTokenRepository.deleteByUserId(user.getId());
+        tokenRevocation.revokeAllForUser(user.getId());
         return new MessageResponse("Password updated successfully. You can sign in now.");
     }
 
@@ -183,6 +192,31 @@ public class AuthService {
     private String resetOtpKey(User user) {
         String key = user.getMobile() != null ? user.getMobile() : user.getEmail();
         return RESET_OTP_PREFIX + key;
+    }
+
+    /**
+     * Logs out the caller. Always succeeds (idempotent): an expired or malformed token has
+     * nothing left to revoke.
+     *
+     * @param allDevices also revoke every other access token of the user and delete all refresh tokens
+     */
+    @Transactional
+    public MessageResponse logout(String accessToken, boolean allDevices) {
+        if (accessToken != null && !accessToken.isBlank()) {
+            try {
+                FkJwtClaims claims = jwtUtil.parse(accessToken);
+                if (allDevices) {
+                    tokenRevocation.revokeAllForUser(claims.userId());
+                } else {
+                    tokenRevocation.revokeToken(claims.jti(), claims.expiresAt());
+                }
+                // one refresh token per user today, so logging out ends the refresh chain too
+                refreshTokenRepository.deleteByUserId(claims.userId());
+            } catch (RuntimeException e) {
+                log.debug("Logout with unusable token ignored: {}", e.getMessage());
+            }
+        }
+        return new MessageResponse("Logged out");
     }
 
     public AuthTokenResponse issueTokensForUser(User user) {

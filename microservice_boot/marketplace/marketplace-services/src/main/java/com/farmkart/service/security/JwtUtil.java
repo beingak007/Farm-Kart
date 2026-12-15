@@ -52,6 +52,10 @@ public class JwtUtil {
         return Instant.now().plus(refreshTokenExpiryDays, ChronoUnit.DAYS);
     }
 
+    public FkJwtClaims parse(String token) {
+        return jwtTokenService.parse(token);
+    }
+
     public Claims parseToken(String token) {
         FkJwtClaims claims = jwtTokenService.parse(token);
         return io.jsonwebtoken.Jwts.claims()
