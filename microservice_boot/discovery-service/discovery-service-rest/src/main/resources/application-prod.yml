@@ -1,0 +1,17 @@
+# Production: self-preservation on so a network blip does not wipe the registry.
+# Required env vars: EUREKA_HOSTNAME, EUREKA_SERVER_URL
+# NOTE: Eureka has no authentication here — keep port 8084 on a private network only.
+eureka:
+  instance:
+    hostname: ${EUREKA_HOSTNAME}
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL}
+  server:
+    enable-self-preservation: true
+    eviction-interval-timer-in-ms: 60000
+
+logging:
+  level:
+    com.netflix.eureka: WARN
+    com.netflix.discovery: WARN

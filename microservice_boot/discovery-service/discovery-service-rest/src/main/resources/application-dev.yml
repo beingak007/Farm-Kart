@@ -1,0 +1,10 @@
+# Local development: fast eviction so dead instances leave the registry quickly.
+eureka:
+  server:
+    enable-self-preservation: false
+    eviction-interval-timer-in-ms: 5000
+
+logging:
+  level:
+    com.netflix.eureka: INFO
+    com.netflix.discovery: INFO
