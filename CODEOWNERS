@@ -14,45 +14,45 @@
 # Root configuration & CI
 # -------------------------------------------------------
 /.github/                           @beingakstyle
-/microservice_boot/pom.xml          @beingakstyle
+/microservices_platform/pom.xml          @beingakstyle
 /.gitignore                         @beingakstyle
 /docker-compose.yml                 @beingakstyle
 
 # -------------------------------------------------------
-# Java services — all live under /microservice_boot/
+# Java services — all live under /microservices_platform/
 # -------------------------------------------------------
 
 # Shared / Framework modules
-/microservice_boot/starter-common/    @beingakstyle
-/microservice_boot/common-rest/       @beingakstyle
-/microservice_boot/framework/         @beingakstyle
+/microservices_platform/starter-common/    @beingakstyle
+/microservices_platform/common-rest/       @beingakstyle
+/microservices_platform/framework/         @beingakstyle
 
-# Core Marketplace Service (merged monolith)
-/microservice_boot/marketplace/                   @beingakstyle
+# Core Farm Kart App Service (merged monolith)
+/microservices_platform/farm-kart-app/                   @beingakstyle
 
 # Domain modules
-/microservice_boot/farmer/            @beingakstyle
-/microservice_boot/buyer/             @beingakstyle
-/microservice_boot/product-catalog/   @beingakstyle
-/microservice_boot/logistics/         @beingakstyle
-/microservice_boot/warehouse/         @beingakstyle
-/microservice_boot/market-price/      @beingakstyle
-/microservice_boot/notification/      @beingakstyle
-/microservice_boot/admin/             @beingakstyle
-/microservice_boot/reporting/         @beingakstyle
+/microservices_platform/farmer/            @beingakstyle
+/microservices_platform/buyer/             @beingakstyle
+/microservices_platform/product-catalog/   @beingakstyle
+/microservices_platform/logistics/         @beingakstyle
+/microservices_platform/warehouse/         @beingakstyle
+/microservices_platform/market-price/      @beingakstyle
+/microservices_platform/notification/      @beingakstyle
+/microservices_platform/admin/             @beingakstyle
+/microservices_platform/reporting/         @beingakstyle
 
 # AI / Agent / Advisory
-/microservice_boot/ai-advisory/       @beingakstyle
-/microservice_boot/agent/             @beingakstyle
+/microservices_platform/ai-advisory/       @beingakstyle
+/microservices_platform/agent/             @beingakstyle
 /farm-kart-mcp/                     @beingakstyle
 
 # Platform — discovery + gateway
-/microservice_boot/discovery-service/  @beingakstyle
-/microservice_boot/api-gateway/        @beingakstyle
+/microservices_platform/discovery-service/  @beingakstyle
+/microservices_platform/api-gateway/        @beingakstyle
 
 # Migration modules
-/microservice_boot/complex-migration-tracker/  @beingakstyle
-/microservice_boot/elasticsearch-manager/      @beingakstyle
+/microservices_platform/complex-migration-tracker/  @beingakstyle
+/microservices_platform/elasticsearch-manager/      @beingakstyle
 
 # -------------------------------------------------------
 # Frontend

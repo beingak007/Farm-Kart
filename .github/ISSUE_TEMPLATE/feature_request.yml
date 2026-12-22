@@ -16,7 +16,7 @@ body:
       label: Target Microservice
       description: Which service should this feature be added to?
       options:
-        - farm-kart (Core Marketplace)
+        - farm-kart (Core Farm Kart App)
         - farmer
         - buyer
         - product-catalog

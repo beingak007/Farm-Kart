@@ -24,7 +24,7 @@ export function registerCatalogTools(server: any, clients: Clients) {
   // ── List categories ────────────────────────────────────────────────────────
   server.tool(
     "farmkart_list_categories",
-    "List all active crop categories in the Farm Kart marketplace (Cereals, Vegetables, Fruits, Pulses, etc.)",
+    "List all active crop categories in the Farm Kart catalog (Cereals, Vegetables, Fruits, Pulses, etc.)",
     {},
     async () => {
       const res = await clients.catalog.get("/api/v1/catalog/categories");

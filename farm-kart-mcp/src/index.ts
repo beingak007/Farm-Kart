@@ -55,7 +55,7 @@ server.resource(
   "farmkart://services",
   async () => {
     const services = [
-      { name: "Farm Kart App (marketplace, farmer, buyer, logistics, warehouse, market price, admin, catalog, reporting, ai advisory)", port: 8080, path: "/farm-kart" },
+      { name: "Farm Kart App (core, farmer, buyer, logistics, warehouse, market price, admin, catalog, reporting, ai advisory)", port: 8080, path: "/farm-kart" },
       { name: "Notification",     port: 8087, path: "/notification-service" },
       { name: "Agent",            port: 8091, path: "/agent-service" },
     ];

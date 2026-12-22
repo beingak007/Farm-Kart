@@ -1,4 +1,4 @@
-# Farm Kart — Farmer Digital Marketplace Platform
+# Farm Kart — Farmer Digital Farm Kart App Platform
 
 [![CI](https://github.com/beingakstyle/farm-kart-microservice/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/beingakstyle/farm-kart-microservice/actions/workflows/ci.yml)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=beingakstyle_farm-kart-microservice&metric=alert_status)](https://sonarcloud.io/project/overview?id=beingakstyle_farm-kart-microservice)
@@ -13,7 +13,7 @@
 
 A production-ready modular-monolith platform (Java 21 + Spring Boot 3.5.16) connecting farmers directly with buyers, logistics partners, warehouses, and financial institutions.
 
-**Architecture (2026-07):** the platform runs as **3 deployables** instead of 12. All domain modules (marketplace, farmer, buyer, logistics, warehouse, market-price, admin, product-catalog, reporting, ai-advisory) are merged into the single **Farm Kart app** on port 8080. Only two real microservices remain separate: **Notification** (async Kafka consumer + external SMS/Email/Push providers, port 8087) and **Agent** (LLM/OpenAI workload, port 8091). Domain code still lives in its own Maven modules (`-client`/`-repository`/`-service`/`-rest`), so module boundaries and ownership stay intact — only the deployment units were consolidated to cut maintenance overhead.
+**Architecture (2026-07):** the platform runs as **3 deployables** instead of 12. All domain modules (farm-kart-app, farmer, buyer, logistics, warehouse, market-price, admin, product-catalog, reporting, ai-advisory) are merged into the single **Farm Kart app** on port 8080. Only two real microservices remain separate: **Notification** (async Kafka consumer + external SMS/Email/Push providers, port 8087) and **Agent** (LLM/OpenAI workload, port 8091). Domain code still lives in its own Maven modules (`-client`/`-repository`/`-service`/`-rest`), so module boundaries and ownership stay intact — only the deployment units were consolidated to cut maintenance overhead.
 
 ---
 
@@ -78,7 +78,7 @@ Events publish **after DB commit** via `DomainEventPublisher` — no ghost event
 **Event flow example (farmer onboard):**
 
 ```
-POST /marketplace/api/v1/farmers/onboard
+POST /farm-kart-app/api/v1/farmers/onboard
   → DB save
   → Kafka: farmkart.farmer.created
   → Admin module (same app): audit log
@@ -89,7 +89,7 @@ POST /marketplace/api/v1/farmers/onboard
 
 | Producer | Topics published |
 |---|---|
-| Farm Kart App (8080) — Marketplace domain | `user.registered`, `order.created`, `order.cancelled`, `payment.success`, `payment.failed`, `sheet.uploaded` |
+| Farm Kart App (8080) — Farm Kart App domain | `user.registered`, `order.created`, `order.cancelled`, `payment.success`, `payment.failed`, `sheet.uploaded` |
 | Farm Kart App (8080) — Farmer domain | `farmer.created`, `farmer.verified` |
 | Farm Kart App (8080) — Buyer domain | `buyer.created` |
 | Farm Kart App (8080) — Logistics domain | `shipment.created`, `shipment.delivered` |
@@ -117,7 +117,7 @@ POST /marketplace/api/v1/farmers/onboard
   ┌────┴────────────────────────────────────────────────────┐
   │             Farm Kart App (modular monolith)  :8080      │
   │                                                          │
-  │  Marketplace · Farmer · Buyer · Logistics · Warehouse    │
+  │  Farm Kart App · Farmer · Buyer · Logistics · Warehouse    │
   │  Market Price · Admin · Product Catalog · Reporting      │
   │  AI Advisory                                             │
   └──────────────────────────┬──────────────────────────────┘
@@ -142,7 +142,7 @@ POST /marketplace/api/v1/farmers/onboard
 ```
 FARM_CART_MICROSERVICE/
 │
-├── microservice_boot/                    ← ALL Java services live here (Maven reactor root)
+├── microservices_platform/                    ← ALL Java services live here (Maven reactor root)
 │   ├── pom.xml                           ← Root Maven POM (Java 21)
 │   ├── checkstyle.xml / pmd-ruleset.xml / spotbugs-exclude.xml / owasp-suppressions.xml
 │   │
@@ -160,12 +160,12 @@ FARM_CART_MICROSERVICE/
 │   │   └── ApiResponseBodyAdvice         meta on every response
 │   ├── framework/              ← Dynamic view/model metadata engine
 │   │
-│   ├── marketplace/              ← Farm Kart App (runnable, port 8080)
+│   ├── farm-kart-app/              ← Farm Kart App (runnable, port 8080)
 │   │                                boots ALL domain modules below
-│   │   ├── marketplace-client
-│   │   ├── marketplace-repository
-│   │   ├── marketplace-services
-│   │   └── marketplace-rest
+│   │   ├── farm-kart-app-client
+│   │   ├── farm-kart-app-repository
+│   │   ├── farm-kart-app-services
+│   │   └── farm-kart-app-rest
 │   ├── farmer/                   ← Farmer domain module     (merged into :8080)
 │   │   ├── farmer-client / farmer-repository / farmer-services / farmer-rest
 │   ├── buyer/                    ← Buyer domain module      (merged into :8080)
@@ -194,19 +194,19 @@ FARM_CART_MICROSERVICE/
 └── .github/                              ← CI/CD workflows
 ```
 
-> Java build commands ab `microservice_boot/` ke andar chalte hain:
-> `cd microservice_boot && mvn clean package`
+> Java build commands ab `microservices_platform/` ke andar chalte hain:
+> `cd microservices_platform && mvn clean package`
 
 Each domain follows the Farm Kart-style **4-layer** layout (no `farm-kart-` prefix on folders):
 ```
-{service}/                         e.g. admin/, farmer/, marketplace/
+{service}/                         e.g. admin/, farmer/, farm-kart-app/
 ├── {service}-client/              DTOs, enums, request/response contracts
 ├── {service}-repository/          JPA entities, repositories, Flyway migrations
 ├── {service}-services/            Business logic, Kafka producers/consumers
 └── {service}-rest/                Controllers (plain jar; merged domains have no own main class)
 ```
 
-Only `marketplace`, `notification`, `agent`, `discovery-service` and `api-gateway` produce runnable Spring Boot jars.
+Only `farm-kart-app`, `notification`, `agent`, `discovery-service` and `api-gateway` produce runnable Spring Boot jars.
 
 ---
 
@@ -218,18 +218,18 @@ Only `marketplace`, `notification`, `agent`, `discovery-service` and `api-gatewa
 |---|---|---|
 | **discovery-service** | 8084 | Netflix Eureka registry (Farm Kart-style) |
 | **api-gateway** | 8079 | Spring Cloud Gateway — single entry (`/farm-kart/**`, `/notification-service/**`, `/agent-service/**`) via `lb://` |
-| **Farm Kart App** (`marketplace`) | 8080 | Marketplace + merged domains (MySQL `farmkart` + Postgres) |
+| **Farm Kart App** (`farm-kart-app`) | 8080 | Farm Kart App + merged domains (MySQL `farmkart` + Postgres) |
 | **Notification** | 8087 | SMS/Email/Push consumers |
 | **Agent** | 8091 | LLM agent service |
 
-Gateway traffic example: `http://localhost:8079/farm-kart/swagger-ui.html` → Eureka → marketplace `:8080`.
+Gateway traffic example: `http://localhost:8079/farm-kart/swagger-ui.html` → Eureka → farm-kart-app `:8080`.
 Without Eureka locally: `EUREKA_ENABLED=false GATEWAY_STATIC=1 ./dev-local-startup.sh`.
 
 **Domain modules inside the Farm Kart App (all on :8080, context path `/farm-kart`):**
 
 | Domain | API base | Key Features |
 |---|---|---|
-| **Marketplace** | `/api/v1/auth`, `/orders`, `/payments`, `/products`, `/vendors`, `/sheets` | Auth (JWT/OAuth2), Orders, Payments, S3 uploads, **publishes user/order/payment/sheet events** |
+| **Farm Kart App** | `/api/v1/auth`, `/orders`, `/payments`, `/products`, `/vendors`, `/sheets` | Auth (JWT/OAuth2), Orders, Payments, S3 uploads, **publishes user/order/payment/sheet events** |
 | **Farmer** | `/api/v1/farmers` | Farmer onboarding, farm details, verification, state/district search |
 | **Buyer** | `/api/v1/buyers` | Buyer onboarding (Individual/Retailer/Exporter), profile management |
 | **Logistics** | `/api/v1/shipments` | Shipment creation, tracking number, status updates |
@@ -289,7 +289,7 @@ All cache names centralised in `FkCacheNames.java`:
 | `product:id`, `product:list`, `product:categories` | Product Catalog | 30 min |
 | `mandi:latest`, `mandi:history` | Market Price | 30 min |
 | `warehouse:available` | Warehouse | 30 min |
-| `session:user`, `otp:code`, `token:refresh` | Marketplace | 30 min |
+| `session:user`, `otp:code`, `token:refresh` | Farm Kart App | 30 min |
 | `framework:model`, `framework:view` | Framework | 30 min |
 
 ---
@@ -316,7 +316,7 @@ histories merge cleanly). Migration SQL still lives per-domain in each `-reposit
 
 | DB | Owner | Migration Paths |
 |---|---|---|
-| farmkart (MySQL) | Farm Kart App | `db/migration/{marketplace, farmer, buyer, logistics, warehouse, market_price, admin, product_catalog, reporting, ai_advisory}` |
+| farmkart (MySQL) | Farm Kart App | `db/migration/{core, farmer, buyer, logistics, warehouse, market_price, admin, product_catalog, reporting, ai_advisory}` |
 | farmkart_framework (PostgreSQL) | Farm Kart App (framework datasource) | `db/migration/framework` |
 | farmkart_warehouse_app (PostgreSQL) | Farm Kart App (warehouse-app datasource) | `db/migration/warehouse_app` |
 | farmkart_notification (MySQL) | Notification Service | `db/migration/notification` |
@@ -328,9 +328,9 @@ Flyway settings (all services): `baseline-on-migrate`, `out-of-order`, `validate
 
 | Module | Purpose |
 |--------|---------|
-| `microservice_boot/complex-migration-tracker/` | Multi-step MySQL + Cassandra + Elasticsearch migrations |
-| `microservice_boot/elasticsearch-manager/` | Elasticsearch index templates (**not Solr**) |
-| `microservice_boot/{service}/{service}-rest/cassandra/migration/` | Per-service Cassandra CQL scripts |
+| `microservices_platform/complex-migration-tracker/` | Multi-step MySQL + Cassandra + Elasticsearch migrations |
+| `microservices_platform/elasticsearch-manager/` | Elasticsearch index templates (**not Solr**) |
+| `microservices_platform/{service}/{service}-rest/cassandra/migration/` | Per-service Cassandra CQL scripts |
 
 ---
 
@@ -432,8 +432,8 @@ Every microservice uses `application.yml` (base) + profile-specific overrides:
 
 ```bash
 # Single service (JAR)
-java -jar marketplace-rest.jar --spring.profiles.active=dev
-java -jar marketplace-rest.jar --spring.profiles.active=prod
+java -jar farm-kart-app-rest.jar --spring.profiles.active=dev
+java -jar farm-kart-app-rest.jar --spring.profiles.active=prod
 
 # Docker
 SPRING_PROFILES_ACTIVE=prod docker compose up farm-kart-app
@@ -471,10 +471,10 @@ SPRING_PROFILES_ACTIVE=prod docker compose up farm-kart-app
 | `REDIS_HOST` / `REDIS_PORT` | `localhost` / `6379` | All services |
 | `DB_HOST` / `DB_PORT` | `localhost` / `3306` | dev-local-startup |
 | `DB_USER` / `DB_PASS` | `farmkart` / `farmkart` | dev-local-startup |
-| `AWS_REGION` | `ap-south-1` | Marketplace |
-| `AWS_ACCESS_KEY_ID` | — | Marketplace |
-| `AWS_SECRET_ACCESS_KEY` | — | Marketplace |
-| `AWS_S3_BUCKET` | `farmkart-uploads` | Marketplace |
+| `AWS_REGION` | `ap-south-1` | Farm Kart App |
+| `AWS_ACCESS_KEY_ID` | — | Farm Kart App |
+| `AWS_SECRET_ACCESS_KEY` | — | Farm Kart App |
+| `AWS_S3_BUCKET` | `farmkart-uploads` | Farm Kart App |
 
 ---
 
@@ -509,7 +509,7 @@ Bearer JWT
 ### Register a Master Admin
 
 ```http
-POST /marketplace/api/v1/auth/register
+POST /farm-kart-app/api/v1/auth/register
 Content-Type: application/json
 
 {
@@ -529,19 +529,19 @@ The token returned works on **every** endpoint (all domain APIs on :8080, plus n
 Authorization: Bearer <master_admin_token>
 
 # Vendor API
-GET /marketplace/api/v1/vendors
+GET /farm-kart-app/api/v1/vendors
 
 # Buyer API
-GET /marketplace/api/v1/buyers/1
+GET /farm-kart-app/api/v1/buyers/1
 
 # Warehouse booking
-POST /marketplace/api/v1/warehouses/smart-book
+POST /farm-kart-app/api/v1/warehouses/smart-book
 
 # Admin audit logs
-GET /marketplace/api/v1/admin/audit-logs
+GET /farm-kart-app/api/v1/admin/audit-logs
 
 # Farmer onboard
-POST /marketplace/api/v1/farmers/onboard
+POST /farm-kart-app/api/v1/farmers/onboard
 ```
 
 ### Implementation files

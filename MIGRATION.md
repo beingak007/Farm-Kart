@@ -5,9 +5,9 @@ Migration conventions follow the Farm Kart `microservices_boot` pattern:
 
 ## Naming conventions
 
-All migration folders live under **`microservice_boot/`** (same root as the Java modules).
+All migration folders live under **`microservices_platform/`** (same root as the Java modules).
 
-| Engine | Location (inside `microservice_boot/`) | File pattern | Example |
+| Engine | Location (inside `microservices_platform/`) | File pattern | Example |
 |--------|----------|--------------|---------|
 | **MySQL** (per microservice) | `{service}-repository/src/main/resources/db/migration/{service_key}/` | `V{epoch_seconds}__{JIRA_ID}.sql` | `V1740787200__FARM-004.sql` |
 | **PostgreSQL** (framework) | `framework-repository/.../db/migration/framework/` | `V{epoch_seconds}__{JIRA_ID}.sql` | `V1719504000__FARM-001.sql` |
@@ -39,7 +39,7 @@ All migration folders live under **`microservice_boot/`** (same root as the Java
 ## Per-microservice layout
 
 ```
-{service}/                              e.g. farmer/, marketplace/, framework/
+{service}/                              e.g. farmer/, farm-kart-app/, framework/
 ├── {service}-repository/
 │   └── src/main/resources/db/migration/{service_key}/
 │       └── V{epoch}__FARM-xxx.sql          ← MySQL Flyway
@@ -62,12 +62,12 @@ spring:
     locations: classpath:db/migration/{service_key}
 ```
 
-Programmatic Flyway (marketplace + framework) uses `FlywayMigrationDefaults` in `starter-common`.
+Programmatic Flyway (farm-kart-app + framework) uses `FlywayMigrationDefaults` in `starter-common`.
 
 ## Complex migrations
 
 For changes spanning MySQL + Cassandra + Elasticsearch + ETL, use
-`microservice_boot/complex-migration-tracker/`:
+`microservices_platform/complex-migration-tracker/`:
 
 ```
 V{epoch}__FARM-xxx/
@@ -82,12 +82,12 @@ V{epoch}__FARM-xxx/
 Validate before commit:
 
 ```bash
-cd microservice_boot/complex-migration-tracker && ./validate.sh
+cd microservices_platform/complex-migration-tracker && ./validate.sh
 ```
 
 ## Elasticsearch (not Solr)
 
-Index mappings live in `microservice_boot/elasticsearch-manager`. The product catalog service reads
+Index mappings live in `microservices_platform/elasticsearch-manager`. The product catalog service reads
 `ELASTICSEARCH_HOST` and uses indices created by the ES migration runner.
 
 **Do not use Solr** — Farm Kart standardises on Elasticsearch 8.x for full-text crop/product search.

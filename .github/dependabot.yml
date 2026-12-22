@@ -8,9 +8,9 @@ version: 2
 
 updates:
 
-  # ── Maven (Java — all pom.xml files under microservice_boot) ──
+  # ── Maven (Java — all pom.xml files under microservices_platform) ──
   - package-ecosystem: "maven"
-    directory: "/microservice_boot"
+    directory: "/microservices_platform"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -127,11 +127,11 @@ updates:
   # ── Docker (Dockerfiles of the 3 deployables) ──────────────
   - package-ecosystem: "docker"
     directories:
-      - "/microservice_boot/marketplace"
-      - "/microservice_boot/notification"
-      - "/microservice_boot/agent"
-      - "/microservice_boot/discovery-service"
-      - "/microservice_boot/api-gateway"
+      - "/microservices_platform/farm-kart-app"
+      - "/microservices_platform/notification"
+      - "/microservices_platform/agent"
+      - "/microservices_platform/discovery-service"
+      - "/microservices_platform/api-gateway"
     schedule:
       interval: "monthly"
       day: "monday"

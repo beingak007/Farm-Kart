@@ -31,7 +31,7 @@ Fixes # <!-- Issue number, e.g., Fixes #123 -->
 
 <!-- List the microservices modified by this PR. -->
 
-- [ ] marketplace (Core app)
+- [ ] farm-kart-app (Core app)
 - [ ] farmer
 - [ ] buyer
 - [ ] product-catalog

@@ -1,6 +1,6 @@
 // ── Service base URLs ────────────────────────────────────────────────────────
 export interface ServiceConfig {
-  marketplaceUrl: string;
+  appUrl: string;
   farmerUrl: string;
   buyerUrl: string;
   logisticsUrl: string;
@@ -19,7 +19,7 @@ export function getServiceConfig(): ServiceConfig {
   // Only notification runs as a separate service.
   const appUrl = process.env.FARMKART_APP_URL ?? "http://localhost:8080/farm-kart";
   return {
-    marketplaceUrl:  appUrl,
+    appUrl,
     farmerUrl:       appUrl,
     buyerUrl:        appUrl,
     logisticsUrl:    appUrl,
