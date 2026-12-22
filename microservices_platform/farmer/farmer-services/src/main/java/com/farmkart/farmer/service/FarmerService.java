@@ -8,9 +8,9 @@ import com.farmkart.farmer.client.enums.FarmerStatus;
 import com.farmkart.farmer.repository.FarmerRepository;
 import com.farmkart.farmer.repository.entity.Farmer;
 import com.farmkart.starter.common.events.DomainEventPublisher;
-import com.farmkart.starter.common.events.FarmerCreatedEvent;
-import com.farmkart.starter.common.events.FkBaseEvent;
-import com.farmkart.starter.common.events.FkTopics;
+import com.farmkart.contracts.events.FarmerCreatedEvent;
+import com.farmkart.contracts.events.FkBaseEvent;
+import com.farmkart.contracts.events.FkTopics;
 import com.farmkart.starter.common.exception.BusinessException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -52,7 +52,7 @@ public class FarmerService {
         farmer = farmerRepo.save(farmer);
 
         FarmerCreatedEvent event = new FarmerCreatedEvent(
-                new FkBaseEvent(FkTopics.FARMER_CREATED, FarmerServiceConstants.SERVICE_NAME),
+                new FkBaseEvent(FkTopics.FARMER_CREATED, FarmerServiceConstants.SERVICE_ORIGIN),
                 farmer.getId(), farmer.getUserId(), farmer.getFarmName(),
                 farmer.getState(), farmer.getDistrict(), Instant.now());
         eventPublisher.publish(FkTopics.FARMER_CREATED, String.valueOf(farmer.getId()), event);
@@ -110,7 +110,7 @@ public class FarmerService {
         farmer.setStatus(FarmerStatus.VERIFIED);
         farmer = farmerRepo.save(farmer);
         eventPublisher.publish(FkTopics.FARMER_VERIFIED, String.valueOf(farmerId),
-                new FkBaseEvent(FkTopics.FARMER_VERIFIED, FarmerServiceConstants.SERVICE_NAME));
+                new FkBaseEvent(FkTopics.FARMER_VERIFIED, FarmerServiceConstants.SERVICE_ORIGIN));
         return toResponse(farmer);
     }
 

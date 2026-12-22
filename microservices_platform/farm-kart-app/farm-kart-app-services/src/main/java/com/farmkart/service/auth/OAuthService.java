@@ -13,12 +13,17 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
 @Service
 public class OAuthService {
 
     private static final Logger log = LoggerFactory.getLogger(OAuthService.class);
+
+    /** Token verification is user-interactive: fail fast rather than hold request threads. */
+    private static final int OAUTH_CONNECT_TIMEOUT_MS = 3000;
+    private static final int OAUTH_READ_TIMEOUT_MS = 5000;
 
     private final UserRepository userRepository;
     private final AuthService authService;
@@ -32,7 +37,10 @@ public class OAuthService {
         this.userRepository = userRepository;
         this.authService = authService;
         this.googleClientId = googleClientId;
-        this.restClient = RestClient.create();
+        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+        requestFactory.setConnectTimeout(OAUTH_CONNECT_TIMEOUT_MS);
+        requestFactory.setReadTimeout(OAUTH_READ_TIMEOUT_MS);
+        this.restClient = RestClient.builder().requestFactory(requestFactory).build();
     }
 
     @Transactional

@@ -5,49 +5,66 @@ Migration conventions follow the Farm Kart `microservices_boot` pattern:
 
 ## Naming conventions
 
-All migration folders live under **`microservices_platform/`** (same root as the Java modules).
+All migration folders live under **`microservices_platform/`** (same root as the Java
+modules), in an **engine-first layout**: `db/migration/{mysql|postgresql}/{context}/`.
+Database-specific SQL can never run against the wrong engine — every Flyway instance
+points at exactly one engine+context directory.
 
 | Engine | Location (inside `microservices_platform/`) | File pattern | Example |
 |--------|----------|--------------|---------|
-| **MySQL** (per microservice) | `{service}-repository/src/main/resources/db/migration/{service_key}/` | `V{epoch_seconds}__{JIRA_ID}.sql` | `V1740787200__FARM-004.sql` |
-| **PostgreSQL** (framework) | `framework-repository/.../db/migration/framework/` | `V{epoch_seconds}__{JIRA_ID}.sql` | `V1719504000__FARM-001.sql` |
-| **Cassandra** (per microservice) | `{service}-rest/src/main/resources/cassandra/migration/` | `{epoch_seconds}_{JIRA_ID}.cql` | `1740787200_FARM-100.cql` |
+| **MySQL** (per context) | `{service}-repository/src/main/resources/db/migration/mysql/{context}/` | `V{epoch_seconds}[__{name}].sql` | `V1740787200__FARM-004.sql`, `V1797944420.sql` |
+| **PostgreSQL** (framework, warehouse_app) | `…-repository/src/main/resources/db/migration/postgresql/{context}/` | `V{epoch_seconds}[__{name}].sql` | `V1719504000__FARM-001.sql` |
+| **Cassandra** (reserved — no Cassandra in the runtime today) | `{service}-rest/src/main/resources/cassandra/migration/` | `{epoch_seconds}_{JIRA_ID}.cql` | `1740787200_FARM-100.cql` |
 | **Elasticsearch** (index mappings) | `elasticsearch-manager/src/main/resources/elasticsearch/migration/` | `V{epoch_seconds}__{index_name}.json` | `V1719506000__farmkart_crops.json` |
-| **Complex** (multi-step) | `complex-migration-tracker/src/main/resources/migrations/` | folder `V{epoch_seconds}__{JIRA_ID}/` | `V1746519328__FARM-100/` |
 
 ### Rules
 
-1. **Epoch at commit time** — run `date +%s` when creating a migration (avoids merge conflicts on version numbers).
-2. **Flyway double underscore** — MySQL/PostgreSQL use `V{epoch}__{JIRA}.sql` (required by Flyway).
-3. **Cassandra single underscore** — `{epoch}_{JIRA}.cql` (no `V` prefix).
-4. **One DDL statement per file** for ALTER/CREATE/DROP when possible (especially Cassandra UDT changes).
-5. Use `IF NOT EXISTS` / `IF EXISTS` for idempotent scripts.
+1. **Epoch at commit time** — Unix seconds, UTC (`date +%s`); the generator does this
+   for you and bumps on same-second collisions. Never reuse a version within a
+   context's history.
+2. **The name part is optional** on both engines — `V{epoch}.sql` and
+   `V{epoch}__{name}.sql` are equally valid (identical convention for MySQL and
+   PostgreSQL; both forms covered by `db-migration-tests`).
+3. **One DDL statement per file** for MySQL (non-transactional DDL); PostgreSQL files
+   may batch.
+4. Use `IF NOT EXISTS` / `IF EXISTS` for idempotent scripts.
+5. **Applied migrations are immutable** — `validate-on-migrate: true` everywhere.
 
 ## Create a new migration
 
 ```bash
-# MySQL microservice (farmer, buyer, notification, …)
-./scripts/create-migration.sh mysql farmer FARM-123 "add_kyc_document_column"
+cd microservices_platform
 
-# PostgreSQL framework
-./scripts/create-migration.sh postgres framework FARM-456 "add_grid_view_config"
+# Named (name optional on both engines)
+./mvnw migration:create -Ddatabase=mysql -Dcontext=farmer -Dname=add_kyc_document_column
+./mvnw migration:create -Ddatabase=postgresql -Dcontext=framework -Dname=add_grid_view_config
 
-# Cassandra (when keyspace is enabled for a service)
-./scripts/create-migration.sh cassandra product-catalog FARM-789 "create_crop_search_events"
+# Nameless → V{epoch}.sql
+./mvnw migration:create -Ddatabase=mysql -Dcontext=core
 ```
+
+Contexts: `core farmer buyer logistics warehouse market_price admin product_catalog
+reporting ai_advisory notification agent` (MySQL) · `framework warehouse_app`
+(PostgreSQL). The plugin refuses an engine/context mismatch.
+
+The short `migration:` prefix needs a one-time `~/.m2/settings.xml` entry
+(`<pluginGroups><pluginGroup>com.farmkart</pluginGroup></pluginGroups>`). Otherwise
+use `./mvnw com.farmkart:migration-maven-plugin:create …` or the wrapper
+`./scripts/create-migration.sh mysql farmer [name]`.
 
 ## Per-microservice layout
 
 ```
 {service}/                              e.g. farmer/, farm-kart-app/, framework/
 ├── {service}-repository/
-│   └── src/main/resources/db/migration/{service_key}/
-│       └── V{epoch}__FARM-xxx.sql          ← MySQL Flyway
+│   └── src/main/resources/db/migration/
+│       ├── mysql/{context}/
+│       │   └── V{epoch}__FARM-xxx.sql      ← MySQL Flyway
+│       └── postgresql/{context}/
+│           └── V{epoch}__FARM-xxx.sql      ← PostgreSQL Flyway (framework, warehouse_app)
 └── {service}-rest/
     └── src/main/resources/
-        ├── application.yml                  ← flyway.locations
-        └── cassandra/migration/             ← optional CQL scripts
-            └── {epoch}_FARM-xxx.cql
+        └── application.yml                  ← flyway.locations
 ```
 
 ## Flyway configuration (all services)
@@ -57,45 +74,17 @@ spring:
   flyway:
     enabled: true
     baseline-on-migrate: true
-    validate-on-migrate: false
+    validate-on-migrate: true   # drift fails fast (ADR-0005); never ship with this off
     out-of-order: true
-    locations: classpath:db/migration/{service_key}
+    locations: classpath:db/migration/mysql/{context}   # or db/migration/postgresql/{context}
 ```
 
-Programmatic Flyway (farm-kart-app + framework) uses `FlywayMigrationDefaults` in `starter-common`.
+Programmatic Flyway (farm-kart-app + framework + warehouse-app) uses
+`FlywayMigrationDefaults` in `starter-common`.
 
-## Complex migrations
-
-For changes spanning MySQL + Cassandra + Elasticsearch + ETL, use
-`microservices_platform/complex-migration-tracker/`:
-
-```
-V{epoch}__FARM-xxx/
-├── order          # execution order (one filename per line)
-├── keyspace       # KEYSPACE=... DATABASE=...
-├── 1.sql
-├── 2.cql
-├── 3.json         # Elasticsearch index mapping
-└── 4.yml          # optional ETL spec
-```
-
-Validate before commit:
-
-```bash
-cd microservices_platform/complex-migration-tracker && ./validate.sh
-```
-
-## Elasticsearch (not Solr)
-
-Index mappings live in `microservices_platform/elasticsearch-manager`. The product catalog service reads
-`ELASTICSEARCH_HOST` and uses indices created by the ES migration runner.
-
-**Do not use Solr** — Farm Kart standardises on Elasticsearch 8.x for full-text crop/product search.
-
-## Reference
-
-Based on: Farm Kart `microservices_boot`
-- `db_migration_Mysql` → Farm Kart per-service Flyway
-- `db_migration_Cassandra` → `{service}-rest/cassandra/migration`
-- `complex-migration-tracker` → `complex-migration-tracker`
-- `cassandra-solr-core-manager` → **`elasticsearch-manager`** (Elasticsearch replaces Solr)
+The shared `farmkart` MySQL database runs **one Flyway per context** with its own
+history table (`flyway_schema_history_{context}`) via `ContextFlywayRunner`; upgrades
+from the pre-split combined history are seeded automatically. Moving files into the
+engine-first layout did not touch history (Flyway records versions, not paths). Full
+details and authoring rules: `docs/database/` (architecture, guidelines, engine
+compatibility, MySQL/PostgreSQL setup).

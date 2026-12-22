@@ -1,0 +1,42 @@
+# Dev observability stack: Prometheus (metrics) + Grafana (dashboards) +
+# Jaeger (traces, OTLP ingest on 4318 — matches the services' OTLP_ENDPOINT default).
+#
+#   docker compose -f infra/observability/docker-compose.observability.yml up -d
+#
+# Enable trace export on a service with TRACING_ENABLED=true (ADR-0009).
+services:
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: farmkart-prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports:
+      - "9090:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    container_name: farmkart-grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin   # DEV ONLY
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.60
+    container_name: farmkart-jaeger
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686"   # UI
+      - "4318:4318"     # OTLP/HTTP ingest (services' default OTLP_ENDPOINT)

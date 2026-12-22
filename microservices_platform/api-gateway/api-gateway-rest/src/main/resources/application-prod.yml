@@ -22,12 +22,21 @@ eureka:
       defaultZone: ${EUREKA_SERVER_URL}
 
 management:
+  # The gateway's listening port IS the public edge, so its own actuator moves
+  # to a separate, internal-only port in prod (ADR-0010). Probes and Prometheus
+  # scrape this port; the edge port serves no management endpoint at all.
+  server:
+    port: ${GATEWAY_MGMT_PORT:8990}
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus
 
 logging:
+  # Structured JSON logs in production (ECS format) — ADR-0009.
+  structured:
+    format:
+      console: ecs
   level:
     org.springframework.cloud.gateway: WARN
     com.farmkart.cloud.gateway: INFO

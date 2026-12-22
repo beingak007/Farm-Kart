@@ -23,7 +23,11 @@
 # -------------------------------------------------------
 
 # Shared / Framework modules
+/microservices_platform/farm-kart-contracts/  @beingakstyle
+/microservices_platform/migration-maven-plugin/  @beingakstyle
 /microservices_platform/starter-common/    @beingakstyle
+/microservices_platform/architecture-tests/   @beingakstyle
+/microservices_platform/db-migration-tests/   @beingakstyle
 /microservices_platform/common-rest/       @beingakstyle
 /microservices_platform/framework/         @beingakstyle
 
@@ -51,7 +55,6 @@
 /microservices_platform/api-gateway/        @beingakstyle
 
 # Migration modules
-/microservices_platform/complex-migration-tracker/  @beingakstyle
 /microservices_platform/elasticsearch-manager/      @beingakstyle
 
 # -------------------------------------------------------

@@ -63,16 +63,24 @@ All REST services return the same JSON contract. Internal stack traces, SQL, and
 
 ### Event-driven architecture (Kafka)
 
-Events publish **after DB commit** via `DomainEventPublisher` — no ghost events on rollback.
+Events publish through a **transactional outbox** (`event_outbox` table, written in the
+business transaction; a relay delivers to Kafka) — no ghost events, no lost events.
+Delivery is **at-least-once**: consumers stay idempotent. Failed consumer deliveries
+retry with exponential backoff, then park on `<topic>.DLT`. Every record carries
+`fk-event-version` and (when a request started it) `fk-correlation-id` headers.
+Full reference: `docs/architecture/EVENT_COMMUNICATION.md`.
 
 | Component | Module / path |
 |---|---|
-| `FkTopics`, `FkBaseEvent`, domain event records | `starter-common/.../events/` |
-| `DomainEventPublisher` (transaction-aware publish) | `starter-common/.../events/` |
-| `FkKafkaAutoConfiguration`, `EventProcessingGuard` | `starter-common/.../configuration/` |
+| `FkTopics` (live/reserved), `FkBaseEvent`, `FkEventHeaders`, event records | `farm-kart-contracts/.../contracts/events/` |
+| `DomainEventPublisher` (outbox mode, or after-commit direct mode) | `starter-common/.../events/` |
+| `OutboxEventWriter` / `OutboxRelay` / `FkOutboxAutoConfiguration` | `starter-common/.../outbox/` |
+| `DurableEventGuard` + `ProcessedEventStore` (idempotent consumers) | `starter-common/.../events/` |
+| `FkKafkaAutoConfiguration` (publisher, retry + DLT error handler) | `starter-common/.../configuration/` |
 | `FkKafkaConsumerConfiguration` (`@EnableKafka`) | `starter-common/.../events/` |
 | `PlatformAuditConsumer` (writes audit logs from domain events) | `admin/.../service/` |
 | `DomainNotificationConsumer` (welcome, order, payment, delivery alerts) | `notification/.../service/` |
+| `OrderPaymentStatusConsumer` (order↔payment saga step, ADR-0006) | `farm-kart-app/.../service/order/` |
 | `DurableEventGuard` + `processed_domain_events` table (idempotency) | `admin`, `notification` |
 
 **Event flow example (farmer onboard):**
@@ -102,10 +110,11 @@ POST /farm-kart-app/api/v1/farmers/onboard
 | Consumer | Listens to | Action |
 |---|---|---|
 | Farm Kart App (8080) — Admin module | All major domain topics | Persist `audit_logs` |
+| Farm Kart App (8080) — Ordering (`farmkart-order-saga` group) | `payment.success`, `payment.failed` | Advance `Order.paymentStatus` (+ confirm on success) |
 | Notification (8087) | `user.registered`, `farmer.*`, `order.created`, `payment.success`, `shipment.delivered` | SMS / Push / Email |
 | Notification (8087) | `notification.triggered` | Template-based dispatch (existing) |
 
-**Developer rule:** use `DomainEventPublisher.publish(topic, key, event)` in services — not raw `KafkaTemplate.send()`.
+**Developer rule:** use `DomainEventPublisher.publish(topic, key, event)` in services — never raw `KafkaTemplate.send()` (ArchUnit-enforced outside `starter-common`).
 
 ---
 
@@ -146,13 +155,16 @@ FARM_CART_MICROSERVICE/
 │   ├── pom.xml                           ← Root Maven POM (Java 21)
 │   ├── checkstyle.xml / pmd-ruleset.xml / spotbugs-exclude.xml / owasp-suppressions.xml
 │   │
+│   ├── farm-kart-contracts/    ← Wire contracts (dependency-free)
+│   │   ├── FkTopics.java                 All Kafka topic constants
+│   │   ├── FkBaseEvent.java              Event envelope
+│   │   └── Domain events (FarmerCreatedEvent, OrderCreatedEvent, UserRegisteredEvent, etc.)
 │   ├── starter-common/         ← Shared foundation
 │   │   ├── ApiResponse, ApiError, ApiErrorCode, BusinessException
 │   │   ├── DomainEventPublisher, FkKafkaAutoConfiguration
-│   │   ├── FkTopics.java                 All Kafka topic constants
+│   │   ├── DurableEventGuard + ProcessedEventStore (idempotent consumers)
 │   │   ├── FkCacheNames.java             All Redis cache key constants
-│   │   ├── RedisConfig.java              Shared Redis/cache configuration
-│   │   └── Domain events (FarmerCreatedEvent, OrderCreatedEvent, UserRegisteredEvent, etc.)
+│   │   └── RedisConfig.java              Shared Redis/cache configuration
 │   │
 │   ├── common-rest/            ← REST config, exception handling, request tracing
 │   │   ├── GlobalExceptionHandler        Safe API errors (no internal leaks)
@@ -185,8 +197,9 @@ FARM_CART_MICROSERVICE/
 │   ├── api-gateway/            ← Spring Cloud Gateway (port 8079)
 │   │   └── api-gateway-rest/
 │   │
-│   ├── complex-migration-tracker/  ← Multi-step DB migrations (SQL+CQL+ES)
-│   └── elasticsearch-manager/      ← Elasticsearch index mappings
+│   ├── elasticsearch-manager/      ← Elasticsearch index mappings
+│   ├── architecture-tests/         ← ArchUnit boundary guardrails (build-failing)
+│   └── db-migration-tests/         ← Testcontainers migration tests (fresh + upgrade)
 │
 ├── farm-kart-ui/                         ← React frontend          (port 5173)
 ├── farm-kart-mcp/                        ← MCP server (TypeScript)
@@ -217,12 +230,42 @@ Only `farm-kart-app`, `notification`, `agent`, `discovery-service` and `api-gate
 | Deployable | Port | Role |
 |---|---|---|
 | **discovery-service** | 8084 | Netflix Eureka registry (Farm Kart-style) |
-| **api-gateway** | 8079 | Spring Cloud Gateway — single entry (`/farm-kart/**`, `/notification-service/**`, `/agent-service/**`) via `lb://` |
+| **api-gateway** | 8079 | Spring Cloud Gateway — single entry (`/farm-kart/**`, `/notification-service/**`, `/agent-service/**`) via `lb://`; 3s/15s upstream timeouts, per-route circuit breakers (fast 503 fallback), per-IP Redis rate limiting (50 rps, env-tunable); declared routes only (locator off) |
 | **Farm Kart App** (`farm-kart-app`) | 8080 | Farm Kart App + merged domains (MySQL `farmkart` + Postgres) |
 | **Notification** | 8087 | SMS/Email/Push consumers |
 | **Agent** | 8091 | LLM agent service |
 
 Gateway traffic example: `http://localhost:8079/farm-kart/swagger-ui.html` → Eureka → farm-kart-app `:8080`.
+
+### Observability
+
+Every service exposes `/actuator/prometheus` (JVM, HTTP, named Hikari pools, Kafka
+clients, circuit breakers, outbox gauges) and ships ECS JSON logs in prod. One
+`requestId` correlates a request across the gateway, services, outbox and Kafka
+consumers; OpenTelemetry tracing is wired and export is enabled per environment with
+`TRACING_ENABLED=true`. Dev stack (Prometheus + Grafana + Jaeger, with baseline
+alerts): `docker compose -f infra/observability/docker-compose.observability.yml up -d`.
+Conventions: `docs/architecture/OBSERVABILITY.md`.
+
+### Security
+
+JWT auth is enforced by every service (not just the gateway): shared validation
+filter, path→role RBAC registry (`/api/v1` only — build-enforced), Redis-backed
+revocation. The agent forwards the caller's token so tool calls are authorized per
+user. Prod resolves all secrets from env with no fallback (`JWT_SECRET`, DB
+passwords, `OPENAI_API_KEY`, `CORS_ALLOWED_ORIGINS`) — missing vars fail startup.
+The edge blocks `/actuator/**`, pins CORS to an allowlist and rate-limits per IP.
+CI runs Gitleaks, CodeQL, dependency-review and OWASP Dependency-Check.
+Conventions: `docs/architecture/SECURITY.md`.
+
+### Testing
+
+`./mvnw test` runs unit, API-contract, embedded-Kafka and ArchUnit suites with no
+external dependencies; the Testcontainers suites (MySQL + PostgreSQL migrations,
+outbox flow) run wherever Docker exists — CI always runs them. A live stack gets
+`./scripts/e2e-smoke.sh` (edge contract: health, 401/403/404, auth round trip with
+revocation) and `k6 run infra/perf/k6-login-and-browse.js` (SLO thresholds).
+Conventions and layer map: `docs/architecture/TESTING.md`.
 Without Eureka locally: `EUREKA_ENABLED=false GATEWAY_STATIC=1 ./dev-local-startup.sh`.
 
 **Domain modules inside the Farm Kart App (all on :8080, context path `/farm-kart`):**
@@ -310,27 +353,30 @@ Create a new script: `./scripts/create-migration.sh mysql farmer FARM-123 "descr
 
 ### Databases & Flyway locations
 
-All merged domains migrate into the **single `farmkart` MySQL database** via one Flyway
-runner in `FarmKartAppConfig` (epoch-based versions are unique across domains, so the
-histories merge cleanly). Migration SQL still lives per-domain in each `-repository` module.
+All merged domains migrate into the **single `farmkart` MySQL database**, one Flyway
+run **per context** with its own history table (`flyway_schema_history_{context}`,
+via `ContextFlywayRunner` in `FarmKartAppConfig`). Migration SQL lives per-domain in
+each `-repository` module, in the engine-first layout
+`db/migration/{mysql|postgresql}/{context}`. New files: `./mvnw migration:create
+-Ddatabase=mysql -Dcontext=farmer [-Dname=…]` (see `MIGRATION.md`).
 
 | DB | Owner | Migration Paths |
 |---|---|---|
-| farmkart (MySQL) | Farm Kart App | `db/migration/{core, farmer, buyer, logistics, warehouse, market_price, admin, product_catalog, reporting, ai_advisory}` |
-| farmkart_framework (PostgreSQL) | Farm Kart App (framework datasource) | `db/migration/framework` |
-| farmkart_warehouse_app (PostgreSQL) | Farm Kart App (warehouse-app datasource) | `db/migration/warehouse_app` |
-| farmkart_notification (MySQL) | Notification Service | `db/migration/notification` |
-| farmkart_agent (MySQL) | Agent Service | `db/migration/agent` |
+| farmkart (MySQL) | Farm Kart App | `db/migration/mysql/{core, farmer, buyer, logistics, warehouse, market_price, admin, product_catalog, reporting, ai_advisory}` |
+| farmkart_framework (PostgreSQL) | Farm Kart App (framework datasource) | `db/migration/postgresql/framework` |
+| farmkart_warehouse_app (PostgreSQL) | Farm Kart App (warehouse-app datasource) | `db/migration/postgresql/warehouse_app` |
+| farmkart_notification (MySQL) | Notification Service | `db/migration/mysql/notification` |
+| farmkart_agent (MySQL) | Agent Service | `db/migration/mysql/agent` |
 
-Flyway settings (all services): `baseline-on-migrate`, `out-of-order`, `validate-on-migrate: false`.
+Flyway settings (all services): `baseline-on-migrate`, `out-of-order`, `validate-on-migrate: true`.
 
 ### Other migration modules
 
 | Module | Purpose |
 |--------|---------|
-| `microservices_platform/complex-migration-tracker/` | Multi-step MySQL + Cassandra + Elasticsearch migrations |
+| `microservices_platform/migration-maven-plugin/` | Migration generator: `./mvnw migration:create -Ddatabase=… -Dcontext=… [-Dname=…]` |
 | `microservices_platform/elasticsearch-manager/` | Elasticsearch index templates (**not Solr**) |
-| `microservices_platform/{service}/{service}-rest/cassandra/migration/` | Per-service Cassandra CQL scripts |
+| `microservices_platform/{service}/{service}-rest/cassandra/migration/` | Per-service Cassandra CQL scripts (reserved) |
 
 ---
 

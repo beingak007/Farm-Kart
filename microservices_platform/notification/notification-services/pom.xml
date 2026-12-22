@@ -12,6 +12,10 @@
     <dependencies>
         <dependency>
             <groupId>com.farmkart</groupId>
+            <artifactId>farm-kart-contracts</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.farmkart</groupId>
             <artifactId>notification-repository</artifactId>
         </dependency>
         <dependency>

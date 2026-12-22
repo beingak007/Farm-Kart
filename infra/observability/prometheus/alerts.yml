@@ -1,0 +1,63 @@
+# Baseline alert rules (ADR-0009). Thresholds are starting points — tune with data.
+groups:
+  - name: farmkart-events
+    rules:
+      - alert: OutboxBacklogGrowing
+        expr: farmkart_outbox_pending > 500
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "Outbox backlog on {{ $labels.application }} ({{ $value }} rows pending)"
+          description: "The relay is not draining event_outbox: relay down, Kafka unreachable, or throughput too low. Events are safe but delayed."
+
+      - alert: OutboxRowsParked
+        expr: farmkart_outbox_parked > 0
+        for: 1m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $value }} poison outbox row(s) parked on {{ $labels.application }}"
+          description: "Rows exhausted rehydration attempts (see event_outbox.last_error). Operator action required."
+
+      - alert: DeadLetterRecordsProduced
+        expr: sum by (application) (rate(kafka_producer_topic_record_send_total{topic=~".*\\.DLT"}[5m])) > 0
+        for: 1m
+        labels: { severity: warning }
+        annotations:
+          summary: "Records are being parked on dead-letter topics by {{ $labels.application }}"
+          description: "A consumer keeps failing after retries. Inspect the .DLT topic and the consumer's logs (correlate via fk-correlation-id)."
+
+  - name: farmkart-resilience
+    rules:
+      - alert: CircuitBreakerOpen
+        expr: resilience4j_circuitbreaker_state{state="open"} == 1
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: "Circuit breaker {{ $labels.name }} open on {{ $labels.application }}"
+          description: "A downstream dependency is failing; calls are being short-circuited."
+
+  - name: farmkart-service-health
+    rules:
+      - alert: ServiceDown
+        expr: up == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.job }} is not answering its metrics scrape"
+
+      - alert: HighHttp5xxRate
+        expr: >
+          sum by (application) (rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+          / sum by (application) (rate(http_server_requests_seconds_count[5m])) > 0.05
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "More than 5% of requests on {{ $labels.application }} are failing"
+
+      - alert: HikariPoolExhausted
+        expr: hikaricp_connections_pending > 0
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: "Threads are waiting for DB connections on pool {{ $labels.pool }}"
+          description: "Pool too small or queries too slow; check hikaricp_connections_usage_seconds and slow query logs."

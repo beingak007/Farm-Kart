@@ -12,6 +12,10 @@ eureka:
     eviction-interval-timer-in-ms: 60000
 
 logging:
+  # Structured JSON logs in production (ECS format) — ADR-0009.
+  structured:
+    format:
+      console: ecs
   level:
     com.netflix.eureka: WARN
     com.netflix.discovery: WARN

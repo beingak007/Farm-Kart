@@ -2,6 +2,7 @@ package com.farmkart.product_catalog.service;
 
 import com.farmkart.product_catalog.client.dto.CreateCategoryRequest;
 import com.farmkart.product_catalog.client.dto.CreateCropRequest;
+import com.farmkart.product_catalog.client.dto.CropCategoryResponse;
 import com.farmkart.product_catalog.client.dto.CropResponse;
 import com.farmkart.product_catalog.repository.CropCategoryRepository;
 import com.farmkart.product_catalog.repository.CropRepository;
@@ -10,8 +11,8 @@ import com.farmkart.product_catalog.repository.entity.CropCategory;
 import com.farmkart.starter.common.cache.FkCacheNames;
 import com.farmkart.product_catalog.constants.ProductCatalogServiceConstants;
 import com.farmkart.starter.common.events.DomainEventPublisher;
-import com.farmkart.starter.common.events.FkBaseEvent;
-import com.farmkart.starter.common.events.FkTopics;
+import com.farmkart.contracts.events.FkBaseEvent;
+import com.farmkart.contracts.events.FkTopics;
 import com.farmkart.starter.common.exception.BusinessException;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -53,8 +54,22 @@ public class CropCatalogService {
 
     @Transactional(readOnly = true)
     @Cacheable(cacheNames = FkCacheNames.PRODUCT_CATEGORY)
-    public List<CropCategory> listActiveCategories() {
-        return categoryRepo.findByIsActiveOrderByNameAsc(true);
+    public List<CropCategoryResponse> listActiveCategories() {
+        return categoryRepo.findByIsActiveOrderByNameAsc(true).stream()
+                .map(CropCatalogService::toCategoryResponse)
+                .toList();
+    }
+
+    private static CropCategoryResponse toCategoryResponse(CropCategory cat) {
+        return new CropCategoryResponse(
+                cat.getId(),
+                cat.getName(),
+                cat.getSlug(),
+                cat.getDescription(),
+                cat.getParentCategoryId(),
+                cat.getImageUrl(),
+                cat.getIsActive(),
+                cat.getCreatedAt());
     }
 
     // ── Crops ─────────────────────────────────────────────────────────────
@@ -76,7 +91,7 @@ public class CropCatalogService {
         if (req.isOrganic() != null) crop.setIsOrganic(req.isOrganic());
         crop = cropRepo.save(crop);
         eventPublisher.publish(FkTopics.CROP_LISTED, String.valueOf(crop.getId()),
-                new FkBaseEvent(FkTopics.CROP_LISTED, ProductCatalogServiceConstants.SERVICE_NAME));
+                new FkBaseEvent(FkTopics.CROP_LISTED, ProductCatalogServiceConstants.SERVICE_ORIGIN));
         return toResponse(crop);
     }
 

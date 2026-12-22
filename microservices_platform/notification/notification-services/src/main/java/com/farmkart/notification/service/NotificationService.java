@@ -10,15 +10,14 @@ import com.farmkart.notification.constants.NotificationServiceConstants;
 import com.farmkart.notification.repository.NotificationLogRepository;
 import com.farmkart.notification.repository.entity.NotificationLog;
 import com.farmkart.starter.common.enums.FkCurrencyEnum;
-import com.farmkart.starter.common.events.FkTopics;
-import com.farmkart.starter.common.events.NotificationTriggeredEvent;
+import com.farmkart.contracts.events.FkTopics;
+import com.farmkart.contracts.events.NotificationTriggeredEvent;
 import com.farmkart.starter.common.sms.SmsGateway;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.kafka.annotation.KafkaListener;
-import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,14 +30,11 @@ public class NotificationService {
     private static final Logger log = LoggerFactory.getLogger(NotificationService.class);
 
     private final NotificationLogRepository notifRepo;
-    private final KafkaTemplate<String, Object> kafkaTemplate;
     private final SmsGateway smsGateway;
 
     public NotificationService(NotificationLogRepository notifRepo,
-                                KafkaTemplate<String, Object> kafkaTemplate,
                                 SmsGateway smsGateway) {
         this.notifRepo = notifRepo;
-        this.kafkaTemplate = kafkaTemplate;
         this.smsGateway = smsGateway;
     }
 

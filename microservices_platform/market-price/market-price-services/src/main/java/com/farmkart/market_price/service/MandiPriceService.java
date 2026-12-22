@@ -5,8 +5,8 @@ import com.farmkart.market_price.client.dto.MandiPriceResponse;
 import com.farmkart.market_price.repository.MandiPriceRepository;
 import com.farmkart.market_price.repository.entity.MandiPrice;
 import com.farmkart.starter.common.events.DomainEventPublisher;
-import com.farmkart.starter.common.events.FkBaseEvent;
-import com.farmkart.starter.common.events.FkTopics;
+import com.farmkart.contracts.events.FkBaseEvent;
+import com.farmkart.contracts.events.FkTopics;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,7 +39,7 @@ public class MandiPriceService {
     public MandiPriceResponse ingestPrice(MandiPrice price) {
         MandiPrice saved = priceRepo.save(price);
         eventPublisher.publish(FkTopics.PRICE_UPDATED, saved.getCropName(),
-                new FkBaseEvent(FkTopics.PRICE_UPDATED, MarketPriceServiceConstants.SERVICE_NAME));
+                new FkBaseEvent(FkTopics.PRICE_UPDATED, MarketPriceServiceConstants.SERVICE_ORIGIN));
         return toResponse(saved);
     }
 

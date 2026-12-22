@@ -2,9 +2,9 @@ package com.farmkart.warehouse.service;
 
 import com.farmkart.starter.common.constants.FkCurrencyConstants;
 import com.farmkart.starter.common.events.DomainEventPublisher;
-import com.farmkart.starter.common.events.FkBaseEvent;
-import com.farmkart.starter.common.events.FkTopics;
-import com.farmkart.starter.common.events.WarehouseBookedEvent;
+import com.farmkart.contracts.events.FkBaseEvent;
+import com.farmkart.contracts.events.FkTopics;
+import com.farmkart.contracts.events.WarehouseBookedEvent;
 import com.farmkart.starter.common.exception.BusinessException;
 import com.farmkart.warehouse.client.dto.*;
 import com.farmkart.warehouse.constants.WarehouseServiceConstants;

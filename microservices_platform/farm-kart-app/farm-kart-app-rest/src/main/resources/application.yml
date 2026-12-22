@@ -1,11 +1,14 @@
 server:
   port: 8080
+  shutdown: graceful
   servlet:
     context-path: /farm-kart
 
 spring:
   application:
     name: farm-kart
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
   flyway:
     enabled: false
   servlet:
@@ -18,6 +21,7 @@ spring:
     password: ${MYSQL_DATASOURCE_PASSWORD:farmkart}
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
+      pool-name: farmkart-mysql
       connection-timeout: 30000
       minimum-idle: 2
       maximum-pool-size: 10
@@ -27,6 +31,7 @@ spring:
     password: ${POSTGRES_DATASOURCE_PASSWORD:farmkart}
     driver-class-name: org.postgresql.Driver
     hikari:
+      pool-name: framework-postgres
       connection-timeout: 30000
       minimum-idle: 2
       maximum-pool-size: 5
@@ -36,6 +41,7 @@ spring:
     password: ${WAREHOUSE_APP_DB_PASS:farmkart}
     driver-class-name: org.postgresql.Driver
     hikari:
+      pool-name: warehouse-postgres
       minimum-idle: 2
       maximum-pool-size: 8
   jpa:
@@ -51,18 +57,49 @@ spring:
       port: ${REDIS_PORT:6379}
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    template:
+      observation-enabled: true
+    listener:
+      observation-enabled: true
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
     consumer:
       group-id: ${KAFKA_CONSUMER_GROUP:farmkart-backend}
       auto-offset-reset: earliest
-      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      # ErrorHandlingDeserializer catches poison messages (malformed JSON,
+      # unknown types) and hands them to the listener error handler, which
+      # parks them on <topic>.DLT instead of blocking the partition.
+      key-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
       properties:
+        spring.deserializer.key.delegate.class: org.apache.kafka.common.serialization.StringDeserializer
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
         spring.json.trusted.packages: "com.farmkart.*"
+        # Compatibility bridge: events moved from starter-common to the
+        # farm-kart-contracts module (ADR-0004). Messages produced before the move
+        # carry the old FQCN in their JSON type headers; map those tokens onto the
+        # new classes. New FQCNs resolve natively (unmapped tokens fall back to
+        # class-name lookup). Remove once all topics have aged past the old events.
+        spring.json.type.mapping: >-
+          com.farmkart.starter.common.events.FkBaseEvent:com.farmkart.contracts.events.FkBaseEvent,
+          com.farmkart.starter.common.events.UserRegisteredEvent:com.farmkart.contracts.events.UserRegisteredEvent,
+          com.farmkart.starter.common.events.FarmerCreatedEvent:com.farmkart.contracts.events.FarmerCreatedEvent,
+          com.farmkart.starter.common.events.BuyerCreatedEvent:com.farmkart.contracts.events.BuyerCreatedEvent,
+          com.farmkart.starter.common.events.OrderCreatedEvent:com.farmkart.contracts.events.OrderCreatedEvent,
+          com.farmkart.starter.common.events.OrderCancelledEvent:com.farmkart.contracts.events.OrderCancelledEvent,
+          com.farmkart.starter.common.events.PaymentSuccessEvent:com.farmkart.contracts.events.PaymentSuccessEvent,
+          com.farmkart.starter.common.events.PaymentFailedEvent:com.farmkart.contracts.events.PaymentFailedEvent,
+          com.farmkart.starter.common.events.WarehouseBookedEvent:com.farmkart.contracts.events.WarehouseBookedEvent,
+          com.farmkart.starter.common.events.ShipmentCreatedEvent:com.farmkart.contracts.events.ShipmentCreatedEvent,
+          com.farmkart.starter.common.events.ShipmentDeliveredEvent:com.farmkart.contracts.events.ShipmentDeliveredEvent,
+          com.farmkart.starter.common.events.SheetUploadedDomainEvent:com.farmkart.contracts.events.SheetUploadedDomainEvent
 
 farmkart:
+  # Transactional outbox (FARM-026): domain events are stored in event_outbox
+  # within the business transaction and relayed to Kafka by a poller.
+  outbox:
+    enabled: true
   upload:
     dir: ${SHEET_UPLOAD_DIR:./uploads/sheets}
   jwt:
@@ -107,13 +144,23 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus
   endpoint:
     health:
       # Expose /actuator/health/liveness and /readiness for
       # deployment verification (CI/CD) and k8s-style probes.
       probes:
         enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  tracing:
+    enabled: ${TRACING_ENABLED:false}
+    sampling:
+      probability: ${TRACING_SAMPLING:0.10}
+  otlp:
+    tracing:
+      endpoint: ${OTLP_ENDPOINT:http://localhost:4318/v1/traces}
 
 eureka:
   client:

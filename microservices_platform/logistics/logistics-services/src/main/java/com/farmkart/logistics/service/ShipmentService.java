@@ -7,10 +7,10 @@ import com.farmkart.logistics.repository.entity.Shipment;
 import com.farmkart.logistics.constants.LogisticsServiceConstants;
 import com.farmkart.logistics.enums.ShipmentStatusEnum;
 import com.farmkart.starter.common.events.DomainEventPublisher;
-import com.farmkart.starter.common.events.FkBaseEvent;
-import com.farmkart.starter.common.events.FkTopics;
-import com.farmkart.starter.common.events.ShipmentCreatedEvent;
-import com.farmkart.starter.common.events.ShipmentDeliveredEvent;
+import com.farmkart.contracts.events.FkBaseEvent;
+import com.farmkart.contracts.events.FkTopics;
+import com.farmkart.contracts.events.ShipmentCreatedEvent;
+import com.farmkart.contracts.events.ShipmentDeliveredEvent;
 import com.farmkart.starter.common.exception.BusinessException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -46,7 +46,7 @@ public class ShipmentService {
         s = shipmentRepo.save(s);
 
         ShipmentCreatedEvent event = new ShipmentCreatedEvent(
-                new FkBaseEvent(FkTopics.SHIPMENT_CREATED, LogisticsServiceConstants.SERVICE_NAME),
+                new FkBaseEvent(FkTopics.SHIPMENT_CREATED, LogisticsServiceConstants.SERVICE_ORIGIN),
                 s.getId(), s.getOrderId(), s.getLogisticsPartnerId(),
                 s.getTrackingNumber(), s.getPickupAddress(), s.getDeliveryAddress(),
                 s.getExpectedDelivery());
@@ -84,7 +84,7 @@ public class ShipmentService {
             Instant deliveredAt = Instant.now();
             s.setActualDelivery(deliveredAt);
             ShipmentDeliveredEvent event = new ShipmentDeliveredEvent(
-                    new FkBaseEvent(FkTopics.SHIPMENT_DELIVERED, LogisticsServiceConstants.SERVICE_NAME),
+                    new FkBaseEvent(FkTopics.SHIPMENT_DELIVERED, LogisticsServiceConstants.SERVICE_ORIGIN),
                     s.getId(), s.getOrderId(), s.getTrackingNumber(), deliveredAt);
             eventPublisher.publish(FkTopics.SHIPMENT_DELIVERED, String.valueOf(shipmentId), event);
         }

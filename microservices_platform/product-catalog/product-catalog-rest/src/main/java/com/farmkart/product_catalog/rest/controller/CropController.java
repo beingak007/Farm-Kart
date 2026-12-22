@@ -2,8 +2,8 @@ package com.farmkart.product_catalog.rest.controller;
 
 import com.farmkart.product_catalog.client.dto.CreateCategoryRequest;
 import com.farmkart.product_catalog.client.dto.CreateCropRequest;
+import com.farmkart.product_catalog.client.dto.CropCategoryResponse;
 import com.farmkart.product_catalog.client.dto.CropResponse;
-import com.farmkart.product_catalog.repository.entity.CropCategory;
 import com.farmkart.product_catalog.service.CropCatalogService;
 import com.farmkart.starter.common.dto.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -36,7 +36,7 @@ public class CropController {
 
     @GetMapping("/categories")
     @Operation(summary = "List all active categories")
-    public ApiResponse<List<CropCategory>> listCategories() {
+    public ApiResponse<List<CropCategoryResponse>> listCategories() {
         return ApiResponse.ok(catalogService.listActiveCategories());
     }
 

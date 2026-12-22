@@ -10,10 +10,10 @@ import com.farmkart.repository.entity.Payment;
 import com.farmkart.starter.common.constants.FkCurrencyConstants;
 import com.farmkart.starter.common.enums.FkCurrencyEnum;
 import com.farmkart.starter.common.events.DomainEventPublisher;
-import com.farmkart.starter.common.events.FkBaseEvent;
-import com.farmkart.starter.common.events.FkTopics;
-import com.farmkart.starter.common.events.PaymentFailedEvent;
-import com.farmkart.starter.common.events.PaymentSuccessEvent;
+import com.farmkart.contracts.events.FkBaseEvent;
+import com.farmkart.contracts.events.FkTopics;
+import com.farmkart.contracts.events.PaymentFailedEvent;
+import com.farmkart.contracts.events.PaymentSuccessEvent;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -59,14 +59,14 @@ public class PaymentService {
         if (payment.getStatus() == PaymentRecordStatus.SUCCESS) {
             String currency = resolveCurrency(payment.getMetadata());
             PaymentSuccessEvent event = new PaymentSuccessEvent(
-                    new FkBaseEvent(FkTopics.PAYMENT_SUCCESS, FarmKartServiceConstants.SERVICE_NAME),
+                    new FkBaseEvent(FkTopics.PAYMENT_SUCCESS, FarmKartServiceConstants.SERVICE_ORIGIN),
                     payment.getId(), payment.getOrderId(), null,
                     payment.getAmount(), currency, payment.getProviderPaymentId(), Instant.now());
             eventPublisher.publish(FkTopics.PAYMENT_SUCCESS, String.valueOf(payment.getId()), event);
         } else if (payment.getStatus() == PaymentRecordStatus.FAILED) {
             String currency = resolveCurrency(payment.getMetadata());
             PaymentFailedEvent event = new PaymentFailedEvent(
-                    new FkBaseEvent(FkTopics.PAYMENT_FAILED, FarmKartServiceConstants.SERVICE_NAME),
+                    new FkBaseEvent(FkTopics.PAYMENT_FAILED, FarmKartServiceConstants.SERVICE_ORIGIN),
                     payment.getId(), payment.getOrderId(), payment.getAmount(),
                     currency, rawStatus, Instant.now());
             eventPublisher.publish(FkTopics.PAYMENT_FAILED, String.valueOf(payment.getId()), event);

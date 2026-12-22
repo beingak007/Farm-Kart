@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.*;
@@ -32,8 +34,15 @@ public class OpenAiLlmClient implements LlmClient {
     @Value("${farmkart.agent.llm.openai.max-tokens:2048}")
     private int maxTokens;
 
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final RestTemplate restTemplate;
+    private final CircuitBreaker circuitBreaker;
     private final ObjectMapper mapper = new ObjectMapper();
+
+    public OpenAiLlmClient(@Qualifier("llmRestTemplate") RestTemplate restTemplate,
+                           @Qualifier("llmCircuitBreaker") CircuitBreaker circuitBreaker) {
+        this.restTemplate = restTemplate;
+        this.circuitBreaker = circuitBreaker;
+    }
 
     @Override
     public LlmResponse chat(List<LlmMessage> messages, List<ToolDefinition> tools) {
@@ -66,8 +75,10 @@ public class OpenAiLlmClient implements LlmClient {
             headers.setContentType(MediaType.APPLICATION_JSON);
             headers.setBearerAuth(apiKey);
 
-            ResponseEntity<String> response = restTemplate.exchange(
-                API_URL, HttpMethod.POST, new HttpEntity<>(body.toString(), headers), String.class);
+            HttpEntity<String> request = new HttpEntity<>(body.toString(), headers);
+            // Breaker: a dead/slow provider fails fast instead of queueing agent threads.
+            ResponseEntity<String> response = circuitBreaker.executeSupplier(
+                () -> restTemplate.exchange(API_URL, HttpMethod.POST, request, String.class));
 
             return parseResponse(response.getBody());
         } catch (Exception ex) {

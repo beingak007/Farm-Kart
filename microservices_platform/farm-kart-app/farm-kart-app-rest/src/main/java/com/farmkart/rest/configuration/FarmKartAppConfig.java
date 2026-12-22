@@ -5,10 +5,10 @@ import com.farmkart.framework.client.annotations.EnableFarmKartFramework;
 import com.farmkart.framework.repository.config.FrameworkDataSourceConfig;
 import com.farmkart.framework.service.config.FrameworkServiceConfig;
 import com.farmkart.starter.common.events.FkKafkaConsumerConfiguration;
-import com.farmkart.starter.common.migration.FlywayMigrationDefaults;
+import com.farmkart.starter.common.migration.ContextFlywayRunner;
+import com.farmkart.starter.common.migration.FlywayContextDescriptor;
 import com.zaxxer.hikari.HikariDataSource;
 import jakarta.persistence.EntityManagerFactory;
-import org.flywaydb.core.Flyway;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
@@ -17,6 +17,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.orm.jpa.JpaTransactionManager;
@@ -29,6 +30,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import javax.sql.DataSource;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -113,6 +115,7 @@ public class FarmKartAppConfig {
      */
     @Bean(name = "entityManagerFactory")
     @Primary
+    @DependsOn("farmKartFlyway")
     public LocalContainerEntityManagerFactoryBean entityManagerFactory(EntityManagerFactoryBuilder builder) {
         Map<String, Object> properties = new HashMap<>();
         properties.put("hibernate.hbm2ddl.auto", "validate");
@@ -148,20 +151,26 @@ public class FarmKartAppConfig {
         return new JpaTransactionManager(entityManagerFactory);
     }
 
-    /** All domain migrations run against the single MySQL database. */
-    @Bean(initMethod = "migrate")
-    public Flyway farmKartFlyway(DataSource dataSource) {
-        return FlywayMigrationDefaults.load(dataSource,
-                "classpath:db/migration/core",
-                "classpath:db/migration/farmer",
-                "classpath:db/migration/buyer",
-                "classpath:db/migration/logistics",
-                "classpath:db/migration/warehouse",
-                "classpath:db/migration/market_price",
-                "classpath:db/migration/admin",
-                "classpath:db/migration/product_catalog",
-                "classpath:db/migration/reporting",
-                "classpath:db/migration/ai_advisory");
+    /**
+     * Per-context migrations against the single MySQL database (ADR-0005 Stage 1a):
+     * every context keeps its own Flyway history table, so schema evolution is
+     * independently owned. Environments migrated before the split are upgraded in
+     * place: the runner seeds each context's history from the legacy combined
+     * {@code flyway_schema_history} before migrating (nothing is re-applied).
+     */
+    @Bean(initMethod = "run")
+    public ContextFlywayRunner farmKartFlyway(DataSource dataSource) {
+        return new ContextFlywayRunner(dataSource, List.of(
+                new FlywayContextDescriptor("core", "classpath:db/migration/mysql/core"),
+                new FlywayContextDescriptor("farmer", "classpath:db/migration/mysql/farmer"),
+                new FlywayContextDescriptor("buyer", "classpath:db/migration/mysql/buyer"),
+                new FlywayContextDescriptor("logistics", "classpath:db/migration/mysql/logistics"),
+                new FlywayContextDescriptor("warehouse", "classpath:db/migration/mysql/warehouse"),
+                new FlywayContextDescriptor("market_price", "classpath:db/migration/mysql/market_price"),
+                new FlywayContextDescriptor("admin", "classpath:db/migration/mysql/admin"),
+                new FlywayContextDescriptor("product_catalog", "classpath:db/migration/mysql/product_catalog"),
+                new FlywayContextDescriptor("reporting", "classpath:db/migration/mysql/reporting"),
+                new FlywayContextDescriptor("ai_advisory", "classpath:db/migration/mysql/ai_advisory")));
     }
 
     @Bean

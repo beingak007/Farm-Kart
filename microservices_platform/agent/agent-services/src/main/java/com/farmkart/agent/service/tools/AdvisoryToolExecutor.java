@@ -5,7 +5,7 @@ import com.farmkart.agent.service.llm.LlmClient.ToolDefinition;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestTemplate;
+import com.farmkart.agent.service.http.FarmKartApiClient;
 
 @Component
 public class AdvisoryToolExecutor {
@@ -13,8 +13,12 @@ public class AdvisoryToolExecutor {
     @Value("${farmkart.services.ai-advisory-url:http://localhost:8080/farm-kart}")
     private String advisoryUrl;
 
-    private final RestTemplate rest   = new RestTemplate();
+    private final FarmKartApiClient rest;
     private final ObjectMapper mapper = new ObjectMapper();
+
+    public AdvisoryToolExecutor(FarmKartApiClient rest) {
+        this.rest = rest;
+    }
 
     // ── Crop recommendation ──────────────────────────────────────────────────
     public ToolDefinition cropRecommendationDefinition() {
@@ -70,8 +74,7 @@ public class AdvisoryToolExecutor {
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
             ResponseEntity<String> resp = rest.exchange(
-                advisoryUrl + path, HttpMethod.POST,
-                new HttpEntity<>(bodyJson, headers), String.class);
+                advisoryUrl + path, HttpMethod.POST, new HttpEntity<>(bodyJson, headers));
             return resp.getBody() != null ? resp.getBody() : ToolResponseErrors.NO_DATA;
         } catch (Exception ex) {
             return ToolResponseErrors.SERVICE_UNAVAILABLE;
