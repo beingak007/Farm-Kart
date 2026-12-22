@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.farmkart.agent.service.llm.LlmClient.ToolDefinition;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestTemplate;
+import com.farmkart.agent.service.http.FarmKartApiClient;
 
 @Component
 public class LogisticsToolExecutor {
@@ -12,8 +12,12 @@ public class LogisticsToolExecutor {
     @Value("${farmkart.services.logistics-url:http://localhost:8080/farm-kart}")
     private String logisticsUrl;
 
-    private final RestTemplate rest   = new RestTemplate();
+    private final FarmKartApiClient rest;
     private final ObjectMapper mapper = new ObjectMapper();
+
+    public LogisticsToolExecutor(FarmKartApiClient rest) {
+        this.rest = rest;
+    }
 
     public ToolDefinition definition() {
         return new ToolDefinition(
@@ -36,7 +40,7 @@ public class LogisticsToolExecutor {
             var node = mapper.readTree(argsJson);
             String trackingNumber = node.path("trackingNumber").asText();
             String url  = logisticsUrl + "/api/v1/shipments/track/" + trackingNumber;
-            String resp = rest.getForObject(url, String.class);
+            String resp = rest.get(url);
             return resp != null ? resp : ToolResponseErrors.NO_DATA;
         } catch (Exception ex) {
             return ToolResponseErrors.SERVICE_UNAVAILABLE;

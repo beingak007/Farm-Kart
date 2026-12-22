@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.farmkart</groupId>
+        <artifactId>farm-kart-parent</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>farm-kart-contracts</artifactId>
+    <name>Farm Kart :: Contracts (domain events + topics)</name>
+    <description>
+        Wire contracts shared between producers and consumers: Kafka topic names and
+        domain event records. This module must stay dependency-free (plain JDK types
+        only) so that consuming a contract never drags in platform infrastructure.
+        See docs/architecture/architecture-decisions/ADR-0004.
+    </description>
+
+    <!-- Intentionally no dependencies: contracts are plain records over JDK types. -->
+</project>

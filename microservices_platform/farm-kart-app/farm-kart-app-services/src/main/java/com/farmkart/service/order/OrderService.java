@@ -11,10 +11,10 @@ import com.farmkart.client.enums.OrderCancelReasonEnum;
 import com.farmkart.starter.common.constants.FkCurrencyConstants;
 import com.farmkart.starter.common.enums.FkCurrencyEnum;
 import com.farmkart.starter.common.events.DomainEventPublisher;
-import com.farmkart.starter.common.events.FkBaseEvent;
-import com.farmkart.starter.common.events.FkTopics;
-import com.farmkart.starter.common.events.OrderCancelledEvent;
-import com.farmkart.starter.common.events.OrderCreatedEvent;
+import com.farmkart.contracts.events.FkBaseEvent;
+import com.farmkart.contracts.events.FkTopics;
+import com.farmkart.contracts.events.OrderCancelledEvent;
+import com.farmkart.contracts.events.OrderCreatedEvent;
 import com.farmkart.starter.common.exception.BusinessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -58,7 +58,7 @@ public class OrderService {
         FkCurrencyEnum currency = resolveCurrency(request.currency());
 
         OrderCreatedEvent event = new OrderCreatedEvent(
-                new FkBaseEvent(FkTopics.ORDER_CREATED, FarmKartServiceConstants.SERVICE_NAME),
+                new FkBaseEvent(FkTopics.ORDER_CREATED, FarmKartServiceConstants.SERVICE_ORIGIN),
                 order.getId(), order.getBuyerId(), order.getVendorId(),
                 order.getTotalAmount(), currency.getValue(), Instant.now());
         eventPublisher.publish(FkTopics.ORDER_CREATED, String.valueOf(order.getId()), event);
@@ -84,7 +84,7 @@ public class OrderService {
         order.setStatus(OrderStatus.CANCELLED);
 
         OrderCancelledEvent event = new OrderCancelledEvent(
-                new FkBaseEvent(FkTopics.ORDER_CANCELLED, FarmKartServiceConstants.SERVICE_NAME),
+                new FkBaseEvent(FkTopics.ORDER_CANCELLED, FarmKartServiceConstants.SERVICE_ORIGIN),
                 order.getId(), order.getBuyerId(), OrderCancelReasonEnum.USER_REQUESTED.getValue(), Instant.now());
         eventPublisher.publish(FkTopics.ORDER_CANCELLED, String.valueOf(order.getId()), event);
 

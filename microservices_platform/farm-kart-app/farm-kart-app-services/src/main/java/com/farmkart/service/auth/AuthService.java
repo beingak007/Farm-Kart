@@ -10,9 +10,9 @@ import com.farmkart.client.enums.UserRole;
 import com.farmkart.client.enums.AuthProvider;
 import com.farmkart.client.constants.FarmKartServiceConstants;
 import com.farmkart.starter.common.events.DomainEventPublisher;
-import com.farmkart.starter.common.events.FkBaseEvent;
-import com.farmkart.starter.common.events.FkTopics;
-import com.farmkart.starter.common.events.UserRegisteredEvent;
+import com.farmkart.contracts.events.FkBaseEvent;
+import com.farmkart.contracts.events.FkTopics;
+import com.farmkart.contracts.events.UserRegisteredEvent;
 import com.farmkart.starter.common.exception.BusinessException;
 import com.farmkart.starter.common.security.FkJwtClaims;
 import com.farmkart.starter.common.security.FkTokenRevocationService;
@@ -88,7 +88,7 @@ public class AuthService {
         userRepository.save(user);
 
         UserRegisteredEvent event = new UserRegisteredEvent(
-                new FkBaseEvent(FkTopics.USER_REGISTERED, FarmKartServiceConstants.SERVICE_NAME),
+                new FkBaseEvent(FkTopics.USER_REGISTERED, FarmKartServiceConstants.SERVICE_ORIGIN),
                 user.getId(), user.getEmail(), user.getMobile(),
                 user.getRole().name(), Instant.now());
         eventPublisher.publish(FkTopics.USER_REGISTERED, String.valueOf(user.getId()), event);
@@ -153,7 +153,9 @@ public class AuthService {
             if (user.getMobile() != null && !user.getMobile().isBlank()) {
                 smsGateway.sendOtp(user.getMobile(), otp);
             } else {
-                log.info("Password reset OTP for {}: {} (no mobile on file)", request.username(), otp);
+                // Never log the OTP itself: logs are not a secure channel (ADR-0010).
+                log.warn("Password reset OTP generated for {} but no mobile on file; OTP cannot be delivered",
+                        request.username());
             }
         });
         return new ForgotPasswordResponse(

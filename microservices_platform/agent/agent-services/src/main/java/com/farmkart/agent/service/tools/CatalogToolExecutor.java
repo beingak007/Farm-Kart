@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.farmkart.agent.service.llm.LlmClient.ToolDefinition;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestTemplate;
+import com.farmkart.agent.service.http.FarmKartApiClient;
 
 @Component
 public class CatalogToolExecutor {
@@ -12,8 +12,12 @@ public class CatalogToolExecutor {
     @Value("${farmkart.services.catalog-url:http://localhost:8080/farm-kart}")
     private String catalogUrl;
 
-    private final RestTemplate rest   = new RestTemplate();
+    private final FarmKartApiClient rest;
     private final ObjectMapper mapper = new ObjectMapper();
+
+    public CatalogToolExecutor(FarmKartApiClient rest) {
+        this.rest = rest;
+    }
 
     public ToolDefinition definition() {
         return new ToolDefinition(
@@ -40,7 +44,7 @@ public class CatalogToolExecutor {
             int page    = node.path("page").asInt(0);
             int size    = node.path("size").asInt(10);
             String url  = catalogUrl + "/api/v1/catalog/crops/search?q=" + q + "&page=" + page + "&size=" + size;
-            String resp = rest.getForObject(url, String.class);
+            String resp = rest.get(url);
             return resp != null ? resp : ToolResponseErrors.NO_DATA;
         } catch (Exception ex) {
             return ToolResponseErrors.SERVICE_UNAVAILABLE;

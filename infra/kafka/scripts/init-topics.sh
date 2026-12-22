@@ -41,9 +41,10 @@ TOPICS=(
   farmkart.agent.task.completed
 )
 
-echo "Bootstrapping ${#TOPICS[@]} topics on ${BOOTSTRAP} …"
+echo "Bootstrapping ${#TOPICS[@]} topics (plus .DLT companions) on ${BOOTSTRAP} …"
 
-for topic in "${TOPICS[@]}"; do
+create_topic() {
+  local topic="$1" retention="$2"
   /opt/kafka/bin/kafka-topics.sh \
     --bootstrap-server "${BOOTSTRAP}" \
     --create \
@@ -51,9 +52,21 @@ for topic in "${TOPICS[@]}"; do
     --topic "${topic}" \
     --partitions "${PARTITIONS}" \
     --replication-factor "${REPLICATION}" \
-    --config retention.ms=604800000 \
+    --config "retention.ms=${retention}" \
     --config cleanup.policy=delete
   echo "  ✓ ${topic}"
+}
+
+for topic in "${TOPICS[@]}"; do
+  create_topic "${topic}" 604800000   # 7 days
+done
+
+# Dead-letter companions: the consumer error handler (DefaultErrorHandler +
+# DeadLetterPublishingRecoverer in starter-common) parks poison/failed records
+# on <topic>.DLT with the SAME partition number, so partition counts must match.
+# Longer retention (14 days) gives operators time to inspect and replay.
+for topic in "${TOPICS[@]}"; do
+  create_topic "${topic}.DLT" 1209600000   # 14 days
 done
 
 echo "Topic bootstrap complete."

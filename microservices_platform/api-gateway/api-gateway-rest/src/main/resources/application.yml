@@ -1,26 +1,59 @@
 server:
   port: ${GATEWAY_PORT:8079}
+  shutdown: graceful
 
 spring:
   application:
     name: api-gateway
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  data:
+    redis:
+      # Backs the RequestRateLimiter buckets; the limiter fails open if Redis is down.
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
   cloud:
     loadbalancer:
       ribbon:
         enabled: false
     gateway:
+      httpclient:
+        # Bound every upstream call (ADR-0008): a hung backend costs at most
+        # response-timeout, and the route CircuitBreaker trips on repeats.
+        connect-timeout: ${GATEWAY_CONNECT_TIMEOUT_MS:3000}
+        response-timeout: ${farmkart.gateway.timeout.response-seconds:15}s
       globalcors:
         corsConfigurations:
           '[/**]':
-            allowedOrigins: "*"
-            allowedMethods: "*"
+            # Explicit origin allowlist (ADR-0010): never "*". Comma-separated
+            # env override for real frontends; defaults cover local dev only.
+            allowedOrigins: ${GATEWAY_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - PATCH
+              - DELETE
+              - OPTIONS
             allowedHeaders: "*"
             allowCredentials: false
       discovery:
         locator:
-          # Auto-routes /{service-id}/** → lb://service-id (handy for new services)
-          enabled: true
+          # Disabled per ADR-0006 §5: only declared routes exist. Enabling this
+          # would expose every Eureka-registered service automatically.
+          enabled: false
           lower-case-service-id: true
+      default-filters:
+        # Baseline security response headers on every routed response
+        # (X-Content-Type-Options, X-Frame-Options, HSTS, ... — ADR-0010).
+        - SecureHeaders
+        # Per-client-IP rate limiting (ipKeyResolver); buckets live in Redis.
+        - name: RequestRateLimiter
+          args:
+            key-resolver: "#{@ipKeyResolver}"
+            redis-rate-limiter.replenishRate: ${GATEWAY_RATE_LIMIT_RPS:50}
+            redis-rate-limiter.burstCapacity: ${GATEWAY_RATE_LIMIT_BURST:100}
+            redis-rate-limiter.requestedTokens: 1
       routes:
         # ── Farm Kart App (merged Farm Kart app) ─────────────────────────────
         - id: farm-kart-health
@@ -29,6 +62,12 @@ spring:
             - Path=/farm-kart/actuator/health,/farm-kart/actuator/health/**,/farm-kart/actuator/info
           filters:
             - PreserveHostHeader
+
+        # Any other actuator endpoint stays internal: never through the edge (ADR-0010).
+        - id: farm-kart-actuator-block
+          uri: forward:/gateway-denied
+          predicates:
+            - Path=/farm-kart/actuator/**
 
         - id: farm-kart-docs
           uri: lb://farm-kart
@@ -43,6 +82,10 @@ spring:
             - Path=/farm-kart/**
           filters:
             - PreserveHostHeader
+            - name: CircuitBreaker
+              args:
+                name: farmKartCb
+                fallbackUri: forward:/gateway-fallback
 
         # ── Notification ───────────────────────────────────────────────────
         - id: notification-health
@@ -51,6 +94,11 @@ spring:
             - Path=/notification-service/actuator/health,/notification-service/actuator/health/**,/notification-service/actuator/info
           filters:
             - PreserveHostHeader
+
+        - id: notification-actuator-block
+          uri: forward:/gateway-denied
+          predicates:
+            - Path=/notification-service/actuator/**
 
         - id: notification-docs
           uri: lb://notification-service
@@ -65,6 +113,10 @@ spring:
             - Path=/notification-service/**
           filters:
             - PreserveHostHeader
+            - name: CircuitBreaker
+              args:
+                name: notificationCb
+                fallbackUri: forward:/gateway-fallback
 
         # ── Agent ──────────────────────────────────────────────────────────
         - id: agent-health
@@ -73,6 +125,11 @@ spring:
             - Path=/agent-service/actuator/health,/agent-service/actuator/health/**,/agent-service/actuator/info
           filters:
             - PreserveHostHeader
+
+        - id: agent-actuator-block
+          uri: forward:/gateway-denied
+          predicates:
+            - Path=/agent-service/actuator/**
 
         - id: agent-docs
           uri: lb://agent
@@ -87,6 +144,10 @@ spring:
             - Path=/agent-service/**
           filters:
             - PreserveHostHeader
+            - name: CircuitBreaker
+              args:
+                name: agentCb
+                fallbackUri: forward:/gateway-fallback
 
 eureka:
   client:
@@ -102,7 +163,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,gateway
+        include: health,info,gateway,prometheus
       base-path: /api-gateway/actuator
   endpoint:
     health:
@@ -110,6 +171,16 @@ management:
         enabled: true
     gateway:
       enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  tracing:
+    enabled: ${TRACING_ENABLED:false}
+    sampling:
+      probability: ${TRACING_SAMPLING:0.10}
+  otlp:
+    tracing:
+      endpoint: ${OTLP_ENDPOINT:http://localhost:4318/v1/traces}
 
 logging:
   level:

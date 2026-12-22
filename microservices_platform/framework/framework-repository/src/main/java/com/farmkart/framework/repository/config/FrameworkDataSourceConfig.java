@@ -68,6 +68,6 @@ public class FrameworkDataSourceConfig {
 
     @Bean(initMethod = "migrate")
     public Flyway frameworkFlyway(@Qualifier("frameworkDataSource") DataSource dataSource) {
-        return FlywayMigrationDefaults.load(dataSource, "classpath:db/migration/framework");
+        return FlywayMigrationDefaults.load(dataSource, "classpath:db/migration/postgresql/framework");
     }
 }

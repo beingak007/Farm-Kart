@@ -5,10 +5,10 @@ import com.farmkart.buyer.client.dto.BuyerOnboardRequest;
 import com.farmkart.buyer.client.dto.BuyerResponse;
 import com.farmkart.buyer.repository.BuyerRepository;
 import com.farmkart.buyer.repository.entity.Buyer;
-import com.farmkart.starter.common.events.BuyerCreatedEvent;
+import com.farmkart.contracts.events.BuyerCreatedEvent;
 import com.farmkart.starter.common.events.DomainEventPublisher;
-import com.farmkart.starter.common.events.FkBaseEvent;
-import com.farmkart.starter.common.events.FkTopics;
+import com.farmkart.contracts.events.FkBaseEvent;
+import com.farmkart.contracts.events.FkTopics;
 import com.farmkart.starter.common.exception.BusinessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,7 +43,7 @@ public class BuyerService {
         buyer = buyerRepo.save(buyer);
 
         BuyerCreatedEvent event = new BuyerCreatedEvent(
-                new FkBaseEvent(FkTopics.BUYER_CREATED, BuyerServiceConstants.SERVICE_NAME),
+                new FkBaseEvent(FkTopics.BUYER_CREATED, BuyerServiceConstants.SERVICE_ORIGIN),
                 buyer.getId(), buyer.getUserId(), buyer.getDisplayName(),
                 buyer.getState(), Instant.now());
         eventPublisher.publish(FkTopics.BUYER_CREATED, String.valueOf(buyer.getId()), event);

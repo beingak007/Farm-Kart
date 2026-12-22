@@ -10,7 +10,9 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        # prometheus included so prod is scrapeable (ADR-0009). Service ports are
+        # internal-only, and the gateway blocks /actuator/** at the edge (ADR-0010).
+        include: health,info,prometheus
 
 server:
   error:

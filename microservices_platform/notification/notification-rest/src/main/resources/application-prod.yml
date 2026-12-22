@@ -3,7 +3,10 @@ spring:
     import: optional:classpath:config/application-prod-common.yml
   jpa:
     show-sql: false
+  # No default in prod: a missing env var fails startup instead of silently
+  # connecting with the dev credentials (ADR-0010).
   datasource:
+    password: ${NOTIF_DB_PASS}
     hikari:
       maximum-pool-size: 15
   flyway:
@@ -14,5 +17,17 @@ spring:
       group-id: farmkart-notification
 
 farmkart:
+  # Same signing key as farm-kart-app (the issuer), required from the
+  # environment: without it this service would fall back to the dev default
+  # key and reject every real token (ADR-0010).
+  jwt:
+    secret: ${JWT_SECRET}
   sms:
     provider: ${SMS_PROVIDER:fast2sms}
+
+# Structured JSON logs in production (ECS format; includes MDC requestId and,
+# when tracing is enabled, traceId/spanId) — ADR-0009.
+logging:
+  structured:
+    format:
+      console: ecs

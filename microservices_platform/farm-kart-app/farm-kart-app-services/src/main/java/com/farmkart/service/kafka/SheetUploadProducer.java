@@ -2,9 +2,9 @@ package com.farmkart.service.kafka;
 
 import com.farmkart.starter.common.events.DomainEventPublisher;
 import com.farmkart.client.constants.FarmKartServiceConstants;
-import com.farmkart.starter.common.events.FkBaseEvent;
-import com.farmkart.starter.common.events.FkTopics;
-import com.farmkart.starter.common.events.SheetUploadedDomainEvent;
+import com.farmkart.contracts.events.FkBaseEvent;
+import com.farmkart.contracts.events.FkTopics;
+import com.farmkart.contracts.events.SheetUploadedDomainEvent;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -27,7 +27,7 @@ public class SheetUploadProducer {
 
     public SheetUploadedDomainEvent wrap(Payload payload) {
         return new SheetUploadedDomainEvent(
-                new FkBaseEvent(FkTopics.SHEET_UPLOADED, FarmKartServiceConstants.SERVICE_NAME),
+                new FkBaseEvent(FkTopics.SHEET_UPLOADED, FarmKartServiceConstants.SERVICE_ORIGIN),
                 payload.uploadId(),
                 payload.userId(),
                 payload.s3Key(),

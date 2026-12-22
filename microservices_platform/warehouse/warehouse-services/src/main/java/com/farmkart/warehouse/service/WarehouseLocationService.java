@@ -1,9 +1,9 @@
 package com.farmkart.warehouse.service;
 
 import com.farmkart.starter.common.events.DomainEventPublisher;
-import com.farmkart.starter.common.events.FkBaseEvent;
-import com.farmkart.starter.common.events.FkTopics;
-import com.farmkart.starter.common.events.WarehouseLiveLocationEvent;
+import com.farmkart.contracts.events.FkBaseEvent;
+import com.farmkart.contracts.events.FkTopics;
+import com.farmkart.contracts.events.WarehouseLiveLocationEvent;
 import com.farmkart.starter.common.exception.BusinessException;
 import com.farmkart.warehouse.app.entity.WarehouseBookingLive;
 import com.farmkart.warehouse.app.repository.WarehouseBookingLiveRepository;

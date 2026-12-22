@@ -5,13 +5,19 @@ spring:
   # + warehouse-app); Boot's auto Flyway stays off so it doesn't re-scan db/migration/**.
   flyway:
     enabled: false
+  # DB passwords have NO default in prod: a missing env var fails startup
+  # instead of silently connecting with the dev credentials (ADR-0010).
   datasource:
+    password: ${MYSQL_DATASOURCE_PASSWORD}
     hikari:
       maximum-pool-size: 20
       minimum-idle: 5
   framework-datasource:
+    password: ${POSTGRES_DATASOURCE_PASSWORD}
     hikari:
       maximum-pool-size: 10
+  warehouse-app-datasource:
+    password: ${WAREHOUSE_APP_DB_PASS}
   jpa:
     show-sql: false
   kafka:
@@ -28,3 +34,10 @@ farmkart:
     secret: ${JWT_SECRET}
   sms:
     provider: ${SMS_PROVIDER:fast2sms}
+
+# Structured JSON logs in production (ECS format; includes MDC requestId and,
+# when tracing is enabled, traceId/spanId) — ADR-0009.
+logging:
+  structured:
+    format:
+      console: ecs

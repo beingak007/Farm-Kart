@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.farmkart.agent.service.llm.LlmClient.ToolDefinition;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestTemplate;
+import com.farmkart.agent.service.http.FarmKartApiClient;
 
 @Component
 public class MarketPriceToolExecutor {
@@ -12,8 +12,12 @@ public class MarketPriceToolExecutor {
     @Value("${farmkart.services.market-price-url:http://localhost:8080/farm-kart}")
     private String marketPriceUrl;
 
-    private final RestTemplate rest   = new RestTemplate();
+    private final FarmKartApiClient rest;
     private final ObjectMapper mapper = new ObjectMapper();
+
+    public MarketPriceToolExecutor(FarmKartApiClient rest) {
+        this.rest = rest;
+    }
 
     public ToolDefinition definition() {
         return new ToolDefinition(
@@ -38,7 +42,7 @@ public class MarketPriceToolExecutor {
             String crop  = node.path("cropName").asText();
             String state = node.path("state").asText();
             String url   = marketPriceUrl + "/api/v1/market-prices/latest?cropName=" + crop + "&state=" + state;
-            String response = rest.getForObject(url, String.class);
+            String response = rest.get(url);
             return response != null ? response : ToolResponseErrors.NO_DATA;
         } catch (Exception ex) {
             return ToolResponseErrors.SERVICE_UNAVAILABLE;
