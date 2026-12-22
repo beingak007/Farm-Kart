@@ -51,15 +51,15 @@ jobs:
       matrix:
         include:
           - image: farm-kart-app
-            dockerfile: microservice_boot/marketplace/Dockerfile
+            dockerfile: microservices_platform/farm-kart-app/Dockerfile
           - image: notification
-            dockerfile: microservice_boot/notification/Dockerfile
+            dockerfile: microservices_platform/notification/Dockerfile
           - image: agent
-            dockerfile: microservice_boot/agent/Dockerfile
+            dockerfile: microservices_platform/agent/Dockerfile
           - image: discovery-service
-            dockerfile: microservice_boot/discovery-service/Dockerfile
+            dockerfile: microservices_platform/discovery-service/Dockerfile
           - image: api-gateway
-            dockerfile: microservice_boot/api-gateway/Dockerfile
+            dockerfile: microservices_platform/api-gateway/Dockerfile
 
     steps:
       - name: Checkout source
@@ -92,9 +92,9 @@ jobs:
       - name: Build ${{ inputs.push && 'and push ' || '' }}image
         uses: docker/build-push-action@v6
         with:
-          # All Java code lives under microservice_boot/ — that's the
+          # All Java code lives under microservices_platform/ — that's the
           # Maven reactor root, so it is the Docker build context too.
-          context: microservice_boot
+          context: microservices_platform
           file: ${{ matrix.dockerfile }}
           push: ${{ inputs.push }}
           tags: ${{ steps.meta.outputs.tags }}

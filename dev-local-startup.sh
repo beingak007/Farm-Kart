@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ─────────────────────────────────────────────────────────────────────────────
 # Farm Kart — local startup
-# Starts discovery (Eureka), API gateway, marketplace app, notification, agent, UI.
+# Starts discovery (Eureka), API gateway, farm-kart-app app, notification, agent, UI.
 # Prerequisites: Java 21+, Maven 3.9+, MySQL running
 # Kafka: run ./scripts/kafka-infra.sh start  (or external broker on :9092)
 # ─────────────────────────────────────────────────────────────────────────────
@@ -30,7 +30,7 @@ export DB_PASS="${DB_PASS:-farmkart}"
 export EUREKA_SERVER_URL="${EUREKA_SERVER_URL:-http://localhost:8084/eureka}"
 export EUREKA_ENABLED="${EUREKA_ENABLED:-true}"
 
-# AWS / S3 (used by marketplace service)
+# AWS / S3 (used by farm-kart-app service)
 export AWS_REGION="${AWS_REGION:-ap-south-1}"
 export AWS_ACCESS_KEY_ID="${AWS_ACCESS_KEY_ID:-}"
 export AWS_SECRET_ACCESS_KEY="${AWS_SECRET_ACCESS_KEY:-}"
@@ -53,7 +53,7 @@ start_service() {
 }
 
 # ── Build (skip if SKIP_BUILD=1) ─────────────────────────────────────────────
-BOOT="$ROOT/microservice_boot"
+BOOT="$ROOT/microservices_platform"
 if [[ "${SKIP_BUILD:-0}" != "1" ]]; then
     echo "Building all modules…"
     cd "$BOOT"
@@ -64,7 +64,7 @@ fi
 # ── Service port map ──────────────────────────────────────────────────────────
 #   discovery-service :8084  (Eureka dashboard)
 #   api-gateway       :8079  (single entry → /farm-kart, /notification-service, /agent-service)
-#   marketplace app   :8080
+#   farm-kart-app app   :8080
 #   notification      :8087
 #   agent             :8091
 
@@ -78,7 +78,7 @@ sleep 3
 
 # 2) Domain services
 start_service "fk-app" \
-    "$BOOT/marketplace/marketplace-rest/target/marketplace-rest-*.jar" \
+    "$BOOT/farm-kart-app/farm-kart-app-rest/target/farm-kart-app-rest-*.jar" \
     "${PROFILE_OPTS} ${EUREKA_OPTS} -DMYSQL_DATASOURCE_URL=jdbc:mysql://$DB_HOST:$DB_PORT/farmkart?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true -DMYSQL_DATASOURCE_USERNAME=$DB_USER -DMYSQL_DATASOURCE_PASSWORD=$DB_PASS"
 
 start_service "fk-notification" \

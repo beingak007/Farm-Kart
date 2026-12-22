@@ -1,7 +1,7 @@
 /* ── Upload Page ──────────────────────────────────────────────────────────── */
 .upload-page {
   min-height: 100vh;
-  background: linear-gradient(180deg, var(--green-100) 0%, var(--cream) 30%);
+  background: var(--bg);
 }
 
 .upload-header {
@@ -10,14 +10,14 @@
   justify-content: space-between;
   padding: 1.25rem 2rem;
   background: var(--white);
-  border-bottom: 1px solid #e5ebe7;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
 }
 
 .upload-brand {
-  font-family: 'Fraunces', serif;
+  font-family: var(--font);
   font-size: 1.4rem;
-  color: var(--green-900);
-  font-weight: 700;
+  color: var(--primary);
+  font-weight: 500;
 }
 
 .upload-user {
@@ -39,7 +39,8 @@
 
 .upload-title {
   font-size: 2rem;
-  color: var(--green-900);
+  font-weight: 500;
+  color: var(--text);
   margin-bottom: 0.5rem;
 }
 
@@ -53,7 +54,7 @@
   display: flex;
   gap: 0.5rem;
   margin-bottom: 1.75rem;
-  border-bottom: 2px solid #e5ebe7;
+  border-bottom: 2px solid rgba(0, 0, 0, 0.12);
   padding-bottom: 0;
 }
 
@@ -72,17 +73,17 @@
 }
 
 .tab-btn.active {
-  color: var(--green-700);
-  border-bottom-color: var(--green-700);
+  color: var(--primary-dark);
+  border-bottom-color: var(--primary-dark);
 }
 
 .tab-btn:hover:not(.active) {
-  color: var(--green-900);
+  color: var(--primary-900);
 }
 
 /* ── Dropzone ─────────────────────────────────────────────────────────────── */
 .dropzone {
-  border: 2px dashed var(--green-500);
+  border: 2px dashed var(--primary);
   border-radius: var(--radius);
   background: var(--white);
   padding: 3rem 2rem;
@@ -93,7 +94,7 @@
 }
 
 .dropzone.dragging {
-  border-color: var(--earth);
+  border-color: var(--warning);
   background: #fff9f2;
   transform: scale(1.01);
 }
@@ -104,7 +105,7 @@
 }
 
 .dropzone h3 {
-  color: var(--green-900);
+  color: var(--primary-900);
   margin-bottom: 0.5rem;
 }
 
@@ -116,7 +117,7 @@
 .dropzone-types {
   margin-top: 1rem;
   font-size: 0.8rem;
-  color: var(--green-700);
+  color: var(--primary-dark);
   font-weight: 600;
 }
 
@@ -154,7 +155,7 @@
 
 .list-header h3 {
   font-size: 1.2rem;
-  color: var(--green-900);
+  color: var(--primary-900);
   margin: 0;
 }
 
@@ -187,13 +188,13 @@
 }
 
 .upload-table th {
-  background: var(--green-100);
-  color: var(--green-900);
+  background: var(--primary-lighter);
+  color: var(--primary-900);
   font-weight: 600;
 }
 
 .upload-table tr:not(:last-child) td {
-  border-bottom: 1px solid #eef2ef;
+  border-bottom: 1px solid #F5F5F5;
 }
 
 .row-processing td {
@@ -234,7 +235,7 @@
 
 .s3-link {
   font-size: 0.8rem;
-  color: var(--green-700);
+  color: var(--primary-dark);
   font-weight: 600;
   text-decoration: none;
 }
@@ -275,7 +276,7 @@
 .form-group label {
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--green-900);
+  color: var(--primary-900);
 }
 
 .form-input {
@@ -289,7 +290,7 @@
 }
 
 .form-input:focus {
-  border-color: var(--green-500);
+  border-color: var(--primary);
 }
 
 /* ── Media preview ────────────────────────────────────────────────────────── */
@@ -303,7 +304,7 @@
 
 .media-preview h4 {
   font-size: 0.95rem;
-  color: var(--green-900);
+  color: var(--primary-900);
   margin-bottom: 0.75rem;
 }
 
@@ -366,7 +367,7 @@
 .media-card-name {
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--green-900);
+  color: var(--primary-900);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

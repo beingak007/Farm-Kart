@@ -1,0 +1,162 @@
+import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import * as api from '../api/farmkart';
+import { useAuth } from '../context/AuthContext';
+
+export const keys = {
+  products: (filters) => ['products', 'list', filters],
+  product: (id) => ['products', 'detail', String(id)],
+  categories: ['categories'],
+  order: (id) => ['orders', String(id)],
+  vendor: (id) => ['vendors', String(id)],
+};
+
+const useToken = () => useAuth().auth?.accessToken;
+
+export function useProducts(filters) {
+  const token = useToken();
+  return useQuery({
+    queryKey: keys.products(filters),
+    queryFn: ({ signal }) => api.listProducts(filters, token, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
+const productQuery = (id, token) => ({
+  queryKey: keys.product(id),
+  queryFn: ({ signal }) => api.getProduct(id, token, signal),
+});
+
+export function useProduct(id) {
+  return useQuery(productQuery(id, useToken()));
+}
+
+export function useProductsById(ids) {
+  const token = useToken();
+  return useQueries({ queries: ids.map((id) => productQuery(id, token)) });
+}
+
+export function useCategories() {
+  const token = useToken();
+  return useQuery({
+    queryKey: keys.categories,
+    queryFn: ({ signal }) => api.listCategories(token, signal),
+    staleTime: 5 * 60_000,
+  });
+}
+
+const orderQuery = (id, token) => ({
+  queryKey: keys.order(id),
+  queryFn: ({ signal }) => api.getOrder(id, token, signal),
+});
+
+export function useOrder(id) {
+  return useQuery(orderQuery(id, useToken()));
+}
+
+export function useOrdersById(ids) {
+  const token = useToken();
+  return useQueries({ queries: ids.map((id) => orderQuery(id, token)) });
+}
+
+export function useVendor(id) {
+  const token = useToken();
+  return useQuery({
+    queryKey: keys.vendor(id),
+    queryFn: ({ signal }) => api.getVendor(id, token, signal),
+    enabled: Boolean(id),
+  });
+}
+
+export function useCreateOrder() {
+  const token = useToken();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body) => api.createOrder(body, token),
+    onSuccess: (order) => client.setQueryData(keys.order(order.id), order),
+  });
+}
+
+export function useCancelOrder() {
+  const token = useToken();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => api.cancelOrder(id, token),
+    onSuccess: (order) => client.setQueryData(keys.order(order.id), order),
+  });
+}
+
+export function useOnboardVendor() {
+  const token = useToken();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body) => api.onboardVendor(body, token),
+    onSuccess: (vendor) => client.setQueryData(keys.vendor(vendor.id), vendor),
+  });
+}
+
+export function useCreateProduct() {
+  const token = useToken();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body) => api.createProduct(body, token),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['products', 'list'] }),
+  });
+}
+
+// ── Warehouses & mandi prices ───────────────────────────────────────────────
+
+export function useNearbyWarehouses(params) {
+  const token = useToken();
+  return useQuery({
+    queryKey: ['warehouses', 'nearby', params],
+    queryFn: ({ signal }) => api.findNearbyWarehouses(params, token, signal),
+    enabled: Boolean(params),
+  });
+}
+
+export function useAvailableWarehouses(params) {
+  const token = useToken();
+  return useQuery({
+    queryKey: ['warehouses', 'available', params],
+    queryFn: ({ signal }) => api.findAvailableWarehouses(params, token, signal),
+    enabled: Boolean(params),
+  });
+}
+
+export function useWarehouseDetail(id) {
+  const token = useToken();
+  return useQuery({
+    queryKey: ['warehouses', 'detail', String(id)],
+    queryFn: ({ signal }) => api.getWarehouseDetail(id, token, signal),
+    enabled: Boolean(id),
+  });
+}
+
+export function useBookWarehouse() {
+  const token = useToken();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body) => api.bookWarehouse(body, token),
+    // capacities change after a booking
+    onSuccess: () => client.invalidateQueries({ queryKey: ['warehouses'] }),
+  });
+}
+
+export function useSmartBookWarehouse() {
+  const token = useToken();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body) => api.smartBookWarehouse(body, token),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['warehouses'] }),
+  });
+}
+
+export function useMandiPrices(params) {
+  const token = useToken();
+  return useQuery({
+    queryKey: ['mandi-prices', params],
+    queryFn: ({ signal }) => api.latestMandiPrices(params, token, signal),
+    enabled: Boolean(params),
+    staleTime: 10 * 60_000,
+  });
+}

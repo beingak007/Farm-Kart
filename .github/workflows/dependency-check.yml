@@ -39,7 +39,7 @@ jobs:
     timeout-minutes: 45
     defaults:
       run:
-        working-directory: microservice_boot
+        working-directory: microservices_platform
 
     steps:
       - name: Checkout source

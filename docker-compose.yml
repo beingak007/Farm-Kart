@@ -60,8 +60,8 @@ services:
 
   farm-kart-app:
     build:
-      context: ./microservice_boot
-      dockerfile: marketplace/Dockerfile
+      context: ./microservices_platform
+      dockerfile: farm-kart-app/Dockerfile
     container_name: farmkart-app
     ports:
       - "8080:8080"

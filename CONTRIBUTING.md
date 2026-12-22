@@ -63,12 +63,12 @@ By participating in this project you agree to maintain a respectful, inclusive, 
 # Start infrastructure + all services (MySQL, Redis, Kafka, apps)
 ./dev-local-startup.sh
 
-# Build all Java modules (reactor root is microservice_boot/)
-cd microservice_boot
+# Build all Java modules (reactor root is microservices_platform/)
+cd microservices_platform
 mvn clean install -DskipTests
 
 # Run the main app directly
-cd microservice_boot/marketplace/marketplace-rest
+cd microservices_platform/farm-kart-app/farm-kart-app-rest
 mvn spring-boot:run
 ```
 

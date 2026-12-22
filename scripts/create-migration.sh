@@ -9,23 +9,23 @@
 set -euo pipefail
 
 DB_TYPE="${1:?db type required: mysql|postgres|cassandra}"
-SERVICE="${2:?service key required e.g. farmer, marketplace, framework}"
+SERVICE="${2:?service key required e.g. farmer, core, framework}"
 JIRA="${3:?JIRA id required e.g. FARM-123}"
 DESC="${4:-migration}"
 
 EPOCH="$(date +%s)"
-# All Java modules live under microservice_boot/
-ROOT="$(cd "$(dirname "$0")/.." && pwd)/microservice_boot"
+# All Java modules live under microservices_platform/
+ROOT="$(cd "$(dirname "$0")/.." && pwd)/microservices_platform"
 
 case "$DB_TYPE" in
   mysql|postgres)
     EXT="sql"
     if [[ "$SERVICE" == "framework" ]]; then
       DIR="$ROOT/framework/framework-repository/src/main/resources/db/migration/framework"
-    elif [[ "$SERVICE" == "marketplace" ]]; then
-      DIR="$ROOT/marketplace/marketplace-repository/src/main/resources/db/migration/marketplace"
+    elif [[ "$SERVICE" == "core" ]]; then
+      DIR="$ROOT/farm-kart-app/farm-kart-app-repository/src/main/resources/db/migration/core"
     else
-      # Farm Kart-style: microservice_boot/{service}/{service}-repository/...
+      # Farm Kart-style: microservices_platform/{service}/{service}-repository/...
       DIR="$ROOT/${SERVICE}/${SERVICE}-repository/src/main/resources/db/migration/${SERVICE//-/_}"
       if [[ ! -d "$DIR" ]]; then
         DIR="$ROOT/${SERVICE}/${SERVICE}-repository/src/main/resources/db/migration/${SERVICE}"

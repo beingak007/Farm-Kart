@@ -67,7 +67,7 @@ export function toFarmKartError(err: unknown): FarmKartApiError | null {
 /** Helper: create all service clients from the config at once */
 export function createAllClients(cfg: import("../types/index.js").ServiceConfig) {
   return {
-    marketplace:  createClient(cfg.marketplaceUrl),
+    app:          createClient(cfg.appUrl),
     farmer:       createClient(cfg.farmerUrl),
     buyer:        createClient(cfg.buyerUrl),
     logistics:    createClient(cfg.logisticsUrl),
