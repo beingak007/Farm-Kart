@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import gsap from 'gsap';
 import { listSheets, uploadSheet, uploadMedia } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -33,8 +33,8 @@ function StatusBadge({ status }) {
 }
 
 export default function UploadSheetPage() {
-  const { auth, logout } = useAuth();
-  const navigate = useNavigate();
+  const { auth } = useAuth();
+  const queryClient = useQueryClient();
   const fileInputRef = useRef(null);
   const mediaInputRef = useRef(null);
   const dropzoneRef = useRef(null);
@@ -45,10 +45,23 @@ export default function UploadSheetPage() {
 
   // Sheet state
   const [dragging, setDragging] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [sheetMsg, setSheetMsg] = useState('');
   const [sheetErr, setSheetErr] = useState('');
-  const [uploads, setUploads] = useState([]);
+
+  const sheetsKey = ['sheets', auth.userId];
+  const pending = (list) => list?.some((u) => u.status === 'QUEUED' || u.status === 'PROCESSING');
+  const sheets = useQuery({
+    queryKey: sheetsKey,
+    queryFn: () => listSheets(auth.userId, auth.accessToken),
+    // poll while anything is still being processed
+    refetchInterval: (query) => (pending(query.state.data) ? 3000 : false),
+  });
+  const uploads = sheets.data ?? [];
+  const sheetUpload = useMutation({
+    mutationFn: (file) => uploadSheet(auth.userId, file, auth.accessToken),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: sheetsKey }),
+  });
+  const uploading = sheetUpload.isPending;
 
   // Media state
   const [mediaDragging, setMediaDragging] = useState(false);
@@ -60,49 +73,27 @@ export default function UploadSheetPage() {
   const [mediaItems, setMediaItems] = useState([]);  // { name, url, category, size }
   const [mediaPreview, setMediaPreview] = useState(null);  // { url, category }
 
-  const loadUploads = useCallback(async () => {
-    if (!auth?.userId) return;
-    try {
-      const data = await listSheets(auth.userId, auth.accessToken);
-      setUploads(data);
-    } catch { /* silent on first load */ }
-  }, [auth]);
-
   // Entry animations
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from('.upload-header',  { y: -30, opacity: 0, duration: 0.6, ease: 'power2.out' });
       gsap.from('.upload-title',   { y: 30,  opacity: 0, duration: 0.7, delay: 0.15, ease: 'power3.out' });
       gsap.from('.upload-tabs',    { y: 20,  opacity: 0, duration: 0.6, delay: 0.25 });
     }, mainRef);
-    loadUploads();
     return () => ctx.revert();
-  }, [loadUploads]);
-
-  // Real-time polling: refresh every 3 s while any upload is QUEUED or PROCESSING
-  useEffect(() => {
-    const hasPending = uploads.some(u => u.status === 'QUEUED' || u.status === 'PROCESSING');
-    if (!hasPending) return;
-    const timer = setTimeout(() => loadUploads(), 3000);
-    return () => clearTimeout(timer);
-  }, [uploads, loadUploads]);
+  }, []);
 
   // ── Sheet upload ──────────────────────────────────────────────────────────
 
   const handleSheetFile = async (file) => {
     if (!file) return;
     setSheetErr(''); setSheetMsg('');
-    setUploading(true);
     try {
-      const result = await uploadSheet(auth.userId, file, auth.accessToken);
+      await sheetUpload.mutateAsync(file);
       setSheetMsg('Sheet uploaded — Kafka will process it shortly.');
       gsap.fromTo(dropzoneRef.current,
         { scale: 1 }, { scale: 1.03, duration: 0.15, yoyo: true, repeat: 1 });
-      await loadUploads();
     } catch (err) {
       setSheetErr(err.message);
-    } finally {
-      setUploading(false);
     }
   };
 
@@ -140,18 +131,8 @@ export default function UploadSheetPage() {
     handleMediaFile(e.dataTransfer.files[0]);
   };
 
-  const onLogout = () => { logout(); navigate('/login'); };
-
   return (
     <div className="upload-page" ref={mainRef}>
-      <header className="upload-header">
-        <div className="upload-brand">🌾 Farm Kart</div>
-        <div className="upload-user">
-          <span>User #{auth?.userId} · {auth?.role}</span>
-          <button type="button" className="btn-ghost" onClick={onLogout}>Logout</button>
-        </div>
-      </header>
-
       <main className="upload-main">
         <h1 className="upload-title">Upload Centre</h1>
         <p className="upload-desc">

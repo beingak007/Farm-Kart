@@ -3,12 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { sendOtp, verifyOtp } from '../api/client';
 import { useAuth } from '../context/AuthContext';
-import FarmerVideoShowcase from '../components/FarmerVideoShowcase';
 import SocialSignIn from '../components/SocialSignIn';
 import AccountLoginForm from '../components/AccountLoginForm';
 import '../styles/login.css';
 
-const LOGO_TEXT = 'Farm Kart';
 const googleConfigured = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID);
 
 export default function LoginPage() {
@@ -22,100 +20,23 @@ export default function LoginPage() {
   const [error, setError] = useState('');
 
   const pageRef = useRef(null);
-  const heroRef = useRef(null);
-  const heroBgRef = useRef(null);
   const cardRef = useRef(null);
-  const logoRef = useRef(null);
-  const taglineRef = useRef(null);
-  const featuresRef = useRef(null);
-  const leavesRef = useRef([]);
   const formFieldsRef = useRef([]);
   const socialRef = useRef(null);
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate('/upload', { replace: true });
+      navigate('/', { replace: true });
     }
   }, [isAuthenticated, navigate]);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-
-      tl.from(heroRef.current, { x: -100, opacity: 0, duration: 1.1 })
-        .from(
-          heroBgRef.current,
-          { scale: 1.2, opacity: 0, duration: 1.4, ease: 'power2.out' },
-          0
-        );
-
-      const chars = logoRef.current?.querySelectorAll('.logo-char');
-      if (chars?.length) {
-        tl.from(
-          chars,
-          {
-            y: 60,
-            opacity: 0,
-            rotationX: -80,
-            transformOrigin: '50% 100%',
-            duration: 0.7,
-            stagger: 0.045,
-            ease: 'back.out(2)',
-          },
-          0.25
-        );
-      }
-
-      tl.from(
-        taglineRef.current,
-        { y: 30, opacity: 0, duration: 0.75, ease: 'power2.out' },
-        0.55
-      ).from(
-        featuresRef.current?.children || [],
-        {
-          x: -40,
-          opacity: 0,
-          duration: 0.55,
-          stagger: 0.14,
-          ease: 'power2.out',
-        },
-        0.7
-      );
-
-      tl.from(
-        cardRef.current,
-        {
-          x: 80,
-          opacity: 0,
-          scale: 0.92,
-          rotationY: -8,
-          transformOrigin: '50% 50%',
-          duration: 1,
-          ease: 'power3.out',
-        },
-        0.2
-      );
-
-      leavesRef.current.forEach((leaf, i) => {
-        gsap.set(leaf, { transformOrigin: '50% 50%' });
-        gsap.to(leaf, {
-          y: '+=28',
-          x: i % 2 === 0 ? '+=14' : '-=10',
-          rotation: i % 2 === 0 ? 15 : -12,
-          duration: 3.5 + i * 0.5,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-          delay: i * 0.3,
-        });
-      });
-
-      gsap.to(heroBgRef.current, {
-        backgroundPosition: '60px 60px',
-        duration: 20,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
+      gsap.from(cardRef.current, {
+        y: 30,
+        opacity: 0,
+        duration: 0.8,
+        ease: 'power3.out',
       });
     }, pageRef);
 
@@ -145,7 +66,7 @@ export default function LoginPage() {
       y: -20,
       duration: 0.4,
       ease: 'power2.in',
-      onComplete: () => navigate('/upload'),
+      onComplete: () => navigate('/'),
     });
   };
 
@@ -208,47 +129,10 @@ export default function LoginPage() {
 
   return (
     <div className="login-page" ref={pageRef}>
-      <section className="login-hero" ref={heroRef}>
-        <div className="login-hero-bg" ref={heroBgRef} />
-        {['🌾', '🥬', '🍅'].map((icon, i) => (
-          <span
-            key={icon}
-            className="floating-leaf"
-            ref={(el) => (leavesRef.current[i] = el)}
-            style={{
-              top: ['15%', '72%', '42%'][i],
-              left: ['8%', '20%', '48%'][i],
-            }}
-          >
-            {icon}
-          </span>
-        ))}
-        <div className="login-hero-inner">
-          <div className="login-hero-content">
-            <h1 className="login-logo" ref={logoRef} aria-label={LOGO_TEXT}>
-              {LOGO_TEXT.split('').map((char, i) => (
-                <span key={i} className="logo-char">
-                  {char === ' ' ? '\u00A0' : char}
-                </span>
-              ))}
-            </h1>
-            <p className="login-tagline" ref={taglineRef}>
-              Fresh produce marketplace for farmers and buyers. Upload your product sheets and grow your business.
-            </p>
-            <ul className="login-features" ref={featuresRef}>
-              <li>Direct farm-to-table listings</li>
-              <li>Bulk sheet upload for inventory</li>
-              <li>Secure vendor onboarding</li>
-            </ul>
-          </div>
-          <FarmerVideoShowcase />
-        </div>
-      </section>
-
       <section className="login-panel">
         <div className="login-card" ref={cardRef}>
           <h2>Welcome back</h2>
-          <p className="login-subtitle">Sign in to upload your product sheets</p>
+          <p className="login-subtitle">Sign in to buy and sell fresh produce</p>
 
           {error && <div className="error-banner">{error}</div>}
 

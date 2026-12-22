@@ -1,4 +1,6 @@
-import { createContext, useContext, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { UNAUTHORIZED_EVENT } from '../api/farmkart';
 
 const AuthContext = createContext(null);
 
@@ -15,6 +17,17 @@ function loadStored() {
 
 export function AuthProvider({ children }) {
   const [auth, setAuth] = useState(loadStored);
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const expire = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      queryClient.clear();
+      setAuth(null);
+    };
+    window.addEventListener(UNAUTHORIZED_EVENT, expire);
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, expire);
+  }, [queryClient]);
 
   const value = useMemo(
     () => ({
@@ -32,10 +45,12 @@ export function AuthProvider({ children }) {
       },
       logout: () => {
         localStorage.removeItem(STORAGE_KEY);
+        // cached data belongs to the signed-out user
+        queryClient.clear();
         setAuth(null);
       },
     }),
-    [auth]
+    [auth, queryClient]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
