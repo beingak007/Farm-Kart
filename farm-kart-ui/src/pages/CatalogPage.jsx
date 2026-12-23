@@ -1,7 +1,9 @@
 import { Link, useSearchParams } from 'react-router-dom';
+import MetaView from '../components/MetaView';
 import QueryState from '../components/QueryState';
 import { money } from '../queries/format';
 import { useCategories, useProducts } from '../queries/farmkart';
+import { useViewMetadata } from '../queries/framework';
 
 const FIELDS = ['q', 'category', 'min_price', 'max_price', 'organic'];
 
@@ -11,6 +13,9 @@ export default function CatalogPage() {
   const filters = Object.fromEntries(FIELDS.map((f) => [f, params.get(f) ?? '']));
   const products = useProducts({ ...filters, page, size: 12 });
   const categories = useCategories();
+  // Framework metadata drives the layout (card slots, column count). If it
+  // can't be fetched, the hardcoded card below keeps the shop usable.
+  const viewMeta = useViewMetadata('product', 'product_list');
 
   const search = (e) => {
     e.preventDefault();
@@ -48,19 +53,31 @@ export default function CatalogPage() {
           if (data.content.length === 0) return <p className="empty-state">No products match these filters.</p>;
           return (
             <>
-              <div className="product-grid" aria-busy={products.isPlaceholderData}>
-                {data.content.map((p) => (
-                  <Link key={p.id} to={`/shop/${p.id}`} className="product-card">
-                    {p.images?.[0]
-                      ? <img src={p.images[0]} alt="" loading="lazy" />
-                      : <div className="no-image">🥬</div>}
-                    <div className="card-body">
-                      <strong>{p.title}</strong>
-                      <span>{money(p.price)} / {p.unit}</span>
-                      {p.organic && <span className="tag">Organic</span>}
-                    </div>
-                  </Link>
-                ))}
+              <div aria-busy={products.isPlaceholderData}>
+                {viewMeta.data ? (
+                  <MetaView
+                    metadata={viewMeta.data}
+                    rows={data.content}
+                    cardWrapper={(p, card) => (
+                      <Link key={p.id} to={`/shop/${p.id}`} className="card-link">{card}</Link>
+                    )}
+                  />
+                ) : (
+                  <div className="product-grid">
+                    {data.content.map((p) => (
+                      <Link key={p.id} to={`/shop/${p.id}`} className="product-card">
+                        {p.images?.[0]
+                          ? <img src={p.images[0]} alt="" loading="lazy" />
+                          : <div className="no-image">🥬</div>}
+                        <div className="card-body">
+                          <strong>{p.title}</strong>
+                          <span>{money(p.price)} / {p.unit}</span>
+                          {p.organic && <span className="tag">Organic</span>}
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </div>
               {totalPages > 1 && (
                 <div className="pager">

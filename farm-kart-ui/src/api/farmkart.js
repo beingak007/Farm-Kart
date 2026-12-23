@@ -61,3 +61,27 @@ export const smartBookWarehouse = (body, token) =>
 // ── Mandi prices ────────────────────────────────────────────────────────────
 export const latestMandiPrices = (filters, token, signal) =>
   call(`/market-prices/latest?${qs(filters)}`, token, { signal });
+export const yardPriceBoard = (filters, token, signal) =>
+  call(`/market-prices/yard?${qs(filters)}`, token, { signal });
+export const publishYardPrice = (body, token) =>
+  call('/market-prices/yard', token, { method: 'POST', body });
+
+// ── Framework view metadata (metadata-driven rendering) ─────────────────────
+export const getViewMetadata = (model, view, token, signal) =>
+  call(`/framework/models/${model}/views/${view}/grid`, token, { signal });
+
+// ── Yard requests (farmer offers produce; yard accepts before delivery) ─────
+export const listMyYardRequests = (page, token, signal) =>
+  call(`/yard-requests/mine?${qs({ page, size: 10 })}`, token, { signal });
+export const listYardInbox = (filters, token, signal) =>
+  call(`/yard-requests/all?${qs(filters)}`, token, { signal });
+export const createYardRequest = (body, token) =>
+  call('/yard-requests', token, { method: 'POST', body });
+export const cancelYardRequest = (id, token) =>
+  call(`/yard-requests/${id}/cancel`, token, { method: 'PATCH' });
+export const completeYardRequest = (id, token) =>
+  call(`/yard-requests/${id}/complete`, token, { method: 'PATCH' });
+export const acceptYardRequest = (id, note, token) =>
+  call(`/yard-requests/${id}/accept`, token, { method: 'PATCH', body: { note } });
+export const rejectYardRequest = (id, note, token) =>
+  call(`/yard-requests/${id}/reject`, token, { method: 'PATCH', body: { note } });

@@ -25,6 +25,13 @@ public class FkRoleAuthorizationManager implements AuthorizationManager<RequestA
             return new AuthorizationDecision(true);
         }
 
+        // Guest browsing: safe reads on browse paths (products, catalog, market
+        // prices, view metadata) need no login — like an e-commerce storefront.
+        // Ordering and every write below still require authentication.
+        if (FkApiRoleRegistry.isPublicRead(context.getRequest().getMethod(), normalized)) {
+            return new AuthorizationDecision(true);
+        }
+
         Authentication auth = authenticationSupplier.get();
         if (auth == null || !auth.isAuthenticated()) {
             return new AuthorizationDecision(false);

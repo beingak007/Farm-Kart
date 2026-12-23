@@ -1,42 +1,52 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { canManageFarm, canSeeWarehouses, canUploadSheets, canUseYardRequests } from '../auth/roles';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../queries/useCart';
 import '../styles/shop.css';
 
-// Mirrors the backend role registry (FkApiRoleRegistry).
-export const FARM_ROLES = ['VENDOR', 'SELLER', 'RESELLER', 'FARMER'];
-const WAREHOUSE_ROLES = ['VENDOR', 'SELLER', 'DISTRIBUTOR', 'FARMER'];
-const UPLOAD_ROLES = ['VENDOR', 'SELLER', 'FARMER'];
-
 export default function AppLayout() {
-  const { auth, logout } = useAuth();
+  const { auth, isAuthenticated, logout } = useAuth();
   const { items } = useCart();
   const navigate = useNavigate();
   const role = auth?.role ?? '';
-  const admin = ['MASTER_ADMIN', 'ADMIN'].includes(role);
 
   return (
     <div className="shop">
       <aside className="shop-sidebar">
-        <NavLink to="/shop" className="shop-brand">🌾 Farm Kart</NavLink>
+        <NavLink to="/" className="shop-brand">🌾 Farm Kart</NavLink>
         <nav className="shop-nav">
           <NavLink to="/shop"><span>🥬</span> Products</NavLink>
           <NavLink to="/cart"><span>🛒</span> Cart{items.length > 0 && ` (${items.length})`}</NavLink>
-          <NavLink to="/orders"><span>📦</span> Orders</NavLink>
+          {isAuthenticated && <NavLink to="/orders"><span>📦</span> Orders</NavLink>}
           <NavLink to="/prices"><span>📈</span> Mandi prices</NavLink>
-          {(admin || FARM_ROLES.includes(role)) && <NavLink to="/farm"><span>🚜</span> My farm</NavLink>}
-          {(admin || WAREHOUSE_ROLES.includes(role)) && <NavLink to="/warehouses"><span>🏬</span> Warehouses</NavLink>}
-          {(admin || UPLOAD_ROLES.includes(role)) && <NavLink to="/upload"><span>📄</span> Uploads</NavLink>}
+          {/* Guests explore each side; browsing is open, actions ask for login. */}
+          {!isAuthenticated && <NavLink to="/explore/farmer"><span>🚜</span> Farmer side</NavLink>}
+          {!isAuthenticated && <NavLink to="/explore/yard"><span>🏪</span> Yard side</NavLink>}
+          {(!isAuthenticated || canSeeWarehouses(role)) && <NavLink to="/warehouses"><span>🏬</span> Warehouses</NavLink>}
+          {canManageFarm(role) && <NavLink to="/farm"><span>🚜</span> My farm</NavLink>}
+          {canUseYardRequests(role) && <NavLink to="/yard-requests"><span>🤝</span> Yard requests</NavLink>}
+          {canUploadSheets(role) && <NavLink to="/upload"><span>📄</span> Uploads</NavLink>}
         </nav>
         <div className="shop-sidebar-footer">
-          <span className="muted">{role}</span>
-          <button
-            type="button"
-            className="btn-ghost"
-            onClick={() => { logout(); navigate('/login'); }}
-          >
-            Logout
-          </button>
+          {isAuthenticated ? (
+            <>
+              <span className="muted">{role}</span>
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() => { logout(); navigate('/login'); }}
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <span className="muted">Guest</span>
+              <button type="button" className="btn-primary" onClick={() => navigate('/login')}>
+                Login
+              </button>
+            </>
+          )}
         </div>
       </aside>
       <div className="shop-content"><Outlet /></div>

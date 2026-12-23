@@ -24,10 +24,23 @@
   by `FkRoleAuthorizationManager` on every request. `MASTER_ADMIN` bypasses;
   unlisted `/api/v1/**` paths require any authenticated role (deny-anonymous);
   public paths are an explicit allowlist (`/api/v1/auth/`, currencies).
+- **Guest browsing** (storefront model): `GET`/`HEAD` on the explicit
+  browse allowlist — `products`, `catalog`, `market-prices`, `framework`
+  (view metadata) and `warehouses` (details only; booking is a write) —
+  is served without login, like any e-commerce site.
+  Login starts where action starts: orders, payments, yard requests and
+  every write remain role-protected. Anonymous traffic is still
+  rate-limited per IP at the edge.
 - The registry is only authoritative because **every controller lives under
   `/api/v1`** — ArchUnit rule `controllersStayUnderTheVersionedApiPrefix`
   fails the build otherwise. Method-level `@PreAuthorize` is available
   (`@EnableMethodSecurity`) for finer checks inside a path.
+- **Domain roles**: `FARMER` (farm side), `YARD_OWNER` (yard/mandi side) and
+  `WAREHOUSE_OWNER` are first-class roles. `SELLER`/`VENDOR` (farm) and
+  `DISTRIBUTOR` (yard) remain as legacy aliases with the same access, so
+  existing accounts keep working. The UI mirrors this in one module
+  (`farm-kart-ui/src/auth/roles.js`) — screens ask capability questions
+  (`isFarmSide`, `isYardSide`, …) instead of hardcoding role arrays.
 
 ## 3. Service-to-service auth
 

@@ -59,8 +59,24 @@ class FkRoleAuthorizationManagerTest {
         assertThat(decide(null, "/farm-kart/api/v1/brand-new-feature/x")).isFalse();
     }
 
+    @Test
+    void guestsBrowseProductsButLogInToOrder() {
+        // e-commerce storefront behavior: reading the catalog needs no login...
+        assertThat(decide(null, "GET", "/farm-kart/api/v1/products")).isTrue();
+        assertThat(decide(null, "GET", "/farm-kart/api/v1/catalog/categories")).isTrue();
+        assertThat(decide(null, "GET", "/farm-kart/api/v1/framework/models/product/views")).isTrue();
+        // ...but acting does: writes on browse paths and anything order-side
+        assertThat(decide(null, "POST", "/farm-kart/api/v1/products")).isFalse();
+        assertThat(decide(null, "GET", "/farm-kart/api/v1/orders")).isFalse();
+        assertThat(decide(null, "POST", "/farm-kart/api/v1/orders")).isFalse();
+    }
+
     private boolean decide(Authentication authentication, String uri) {
-        MockHttpServletRequest request = new MockHttpServletRequest("GET", uri);
+        return decide(authentication, "GET", uri);
+    }
+
+    private boolean decide(Authentication authentication, String method, String uri) {
+        MockHttpServletRequest request = new MockHttpServletRequest(method, uri);
         request.setRequestURI(uri);
         RequestAuthorizationContext context = new RequestAuthorizationContext(request);
         return manager.check(() -> authentication, context).isGranted();

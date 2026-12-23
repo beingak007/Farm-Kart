@@ -14,17 +14,20 @@ public enum UserRole {
     SELLER,
     CUSTOMER,
 
+    /** Grows produce and offers it to yards; the farm side of the marketplace. */
+    FARMER,
+    /** Runs a yard (mandi) that buys material from farmers and publishes buying prices. */
+    YARD_OWNER,
+    /** Owns or operates storage warehouses that farmers and yards book. */
+    WAREHOUSE_OWNER,
+
     /** @deprecated Use {@link #MASTER_ADMIN} */
     @Deprecated
-    ADMIN,
-    /** @deprecated Use {@link #SELLER} */
-    @Deprecated
-    FARMER;
+    ADMIN;
 
     public UserRoleEnum toFkRole() {
         return switch (this) {
             case MASTER_ADMIN, ADMIN -> UserRoleEnum.MASTER_ADMIN;
-            case FARMER -> UserRoleEnum.SELLER;
             default -> UserRoleEnum.valueOf(name());
         };
     }

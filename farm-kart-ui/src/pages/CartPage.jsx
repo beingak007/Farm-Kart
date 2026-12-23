@@ -7,9 +7,10 @@ import { useCart } from '../queries/useCart';
 import { useStored } from '../queries/useStored';
 
 export default function CartPage() {
-  const { auth } = useAuth();
+  const { auth, isAuthenticated } = useAuth();
   const cart = useCart();
-  const [, setOrderIds] = useStored(`farmkart_orders_${auth.userId}`, []);
+  // Guests can fill a cart; ordering is where login starts.
+  const [, setOrderIds] = useStored(`farmkart_orders_${auth?.userId ?? 'guest'}`, []);
   const [address, setAddress] = useState('');
   const createOrder = useCreateOrder();
   const navigate = useNavigate();
@@ -20,8 +21,9 @@ export default function CartPage() {
   const byVendor = Object.entries(Object.groupBy?.(lines, (l) => l.vendorId) ?? lines.reduce(
     (groups, l) => ({ ...groups, [l.vendorId]: [...(groups[l.vendorId] ?? []), l] }), {}));
 
-  const placeOrder = (vendorId, group) =>
-    createOrder.mutate(
+  const placeOrder = (vendorId, group) => {
+    if (!isAuthenticated) return navigate('/login');
+    return createOrder.mutate(
       {
         buyerId: auth.userId,
         vendorId: Number(vendorId),
@@ -37,6 +39,7 @@ export default function CartPage() {
         },
       }
     );
+  };
 
   if (cart.items.length === 0) {
     return (
@@ -77,10 +80,10 @@ export default function CartPage() {
               <button
                 type="button"
                 className="btn-primary"
-                disabled={!ready || !address.trim() || createOrder.isPending}
+                disabled={isAuthenticated && (!ready || !address.trim() || createOrder.isPending)}
                 onClick={() => placeOrder(vendorId, group)}
               >
-                {createOrder.isPending ? 'Placing…' : 'Place order'}
+                {!isAuthenticated ? 'Login to order' : createOrder.isPending ? 'Placing…' : 'Place order'}
               </button>
             </div>
           </section>
