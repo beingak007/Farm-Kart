@@ -56,7 +56,7 @@
         <resilience4j.version>2.3.0</resilience4j.version>
         <testcontainers.version>1.20.4</testcontainers.version>
         <springdoc.version>2.6.0</springdoc.version>
-        <aws.sdk.version>2.28.29</aws.sdk.version>
+        <aws.sdk.version>2.61.4</aws.sdk.version>
         <!-- Spring Cloud 2025.0.x (Northfields) — pairs with Spring Boot 3.5.x (Gateway + Eureka) -->
         <spring-cloud.version>2025.0.3</spring-cloud.version>
 
