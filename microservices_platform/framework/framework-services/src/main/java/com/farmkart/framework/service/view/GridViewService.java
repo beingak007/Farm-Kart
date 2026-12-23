@@ -1,6 +1,9 @@
 package com.farmkart.framework.service.view;
 
-import com.farmkart.framework.client.dto.*;
+import com.farmkart.framework.client.dto.GridViewMetadataDTO;
+import com.farmkart.framework.client.dto.ModelFieldDTO;
+import com.farmkart.framework.client.dto.ModelMetadataDTO;
+import com.farmkart.framework.client.dto.ViewMetadataDTO;
 import com.farmkart.framework.client.enums.FkDataType;
 import com.farmkart.framework.client.enums.FkViewType;
 import com.farmkart.framework.repository.FrameworkModelRepository;
@@ -154,7 +157,8 @@ public class GridViewService implements IFarmKartViewService {
                         parseDataType(field.getDataType()),
                         field.isVisible(),
                         field.isSearchable(),
-                        field.getSortOrder()))
+                        field.getSortOrder(),
+                        field.getCardSlot()))
                 .toList();
 
         return new GridViewMetadataDTO(
@@ -168,6 +172,8 @@ public class GridViewService implements IFarmKartViewService {
                 view.getRowHeight(),
                 view.getPageLimit(),
                 view.getPaginationType(),
+                view.getCardColumns(),
+                view.getImageAspectRatio(),
                 view.getConfig(),
                 columns);
     }

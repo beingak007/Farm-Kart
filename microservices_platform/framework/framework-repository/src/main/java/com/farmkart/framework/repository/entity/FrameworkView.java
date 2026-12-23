@@ -1,7 +1,21 @@
 package com.farmkart.framework.repository.entity;
 
 import com.farmkart.framework.client.enums.FkViewType;
-import jakarta.persistence.*;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -53,6 +67,15 @@ public class FrameworkView {
     @Column(name = "pagination_type")
     private String paginationType = "SERVER_SIDE";
 
+    // ── Card-level behaviour (view_type = CARD, Airbnb-style) ──────────────
+    /** Cards per row on a desktop layout; the renderer adapts down responsively. */
+    @Column(name = "card_columns")
+    private int cardColumns = 3;
+
+    /** Cover image aspect ratio, e.g. 4:3 (Airbnb-like), 1:1, 16:9. */
+    @Column(name = "image_aspect_ratio")
+    private String imageAspectRatio = "4:3";
+
     /** Free-form JSON blob for extra config (filters presets, etc.). */
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb", nullable = false)
@@ -99,6 +122,12 @@ public class FrameworkView {
 
     public String getPaginationType() { return paginationType; }
     public void setPaginationType(String paginationType) { this.paginationType = paginationType; }
+
+    public int getCardColumns() { return cardColumns; }
+    public void setCardColumns(int cardColumns) { this.cardColumns = cardColumns; }
+
+    public String getImageAspectRatio() { return imageAspectRatio; }
+    public void setImageAspectRatio(String imageAspectRatio) { this.imageAspectRatio = imageAspectRatio; }
 
     public Map<String, Object> getConfig() { return config; }
     public void setConfig(Map<String, Object> config) { this.config = config; }

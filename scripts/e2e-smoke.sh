@@ -42,6 +42,15 @@ echo "== Edge hardening (ADR-0010) =="
 check "actuator blocked at edge"  "404" "$GATEWAY/farm-kart/actuator/prometheus"
 check "unauthenticated API is 401" "401" "$GATEWAY/farm-kart/api/v1/orders"
 
+echo "== Guest browsing (storefront, no login) =="
+check "products browsable without login" "2[0-9][0-9]" "$GATEWAY/farm-kart/api/v1/products"
+check "view metadata without login"      "2[0-9][0-9]" "$GATEWAY/farm-kart/api/v1/framework/models"
+check "warehouse details without login"  "2[0-9][0-9]" "$GATEWAY/farm-kart/api/v1/warehouses/state/Maharashtra"
+check "guest cannot create products"     "401" -X POST "$GATEWAY/farm-kart/api/v1/products" \
+  -H "Content-Type: application/json" -d '{}'
+check "guest cannot book warehouses"     "401" -X POST "$GATEWAY/farm-kart/api/v1/warehouses/book" \
+  -H "Content-Type: application/json" -d '{}'
+
 echo "== Auth + RBAC round trip =="
 SUFFIX=$(date +%s)
 MOBILE="9$(printf '%09d' $((RANDOM * RANDOM % 1000000000)))"

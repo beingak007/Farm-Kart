@@ -7,5 +7,7 @@ public enum FkDataType {
     BOOLEAN,
     INTEGER,
     LONG,
-    DATETIME
+    DATETIME,
+    /** One or more image URLs — rendered as a picture, not text. */
+    IMAGE
 }

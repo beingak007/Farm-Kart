@@ -13,6 +13,13 @@ public enum UserRoleEnum implements StringValuedEnum {
     SELLER("SELLER"),
     CUSTOMER("CUSTOMER"),
 
+    /** Grows produce and offers it to yards; the farm side of the marketplace. */
+    FARMER("FARMER"),
+    /** Runs a yard (mandi) that buys material from farmers and publishes buying prices. */
+    YARD_OWNER("YARD_OWNER"),
+    /** Owns or operates storage warehouses that farmers and yards book. */
+    WAREHOUSE_OWNER("WAREHOUSE_OWNER"),
+
     /** @deprecated Use {@link #MASTER_ADMIN} */
     @Deprecated
     ADMIN("ADMIN");
