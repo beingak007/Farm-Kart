@@ -32,7 +32,7 @@ export function registerAdminTools(server: any, clients: Clients) {
       fromDate: z.string().describe("Start date in YYYY-MM-DD format"),
       toDate: z.string().describe("End date in YYYY-MM-DD format"),
       filters: z
-        .record(z.string())
+        .record(z.string(), z.string())
         .optional()
         .describe("Optional filters, e.g. { state: 'Maharashtra', cropName: 'Wheat' }"),
     },
@@ -81,7 +81,7 @@ export function registerAdminTools(server: any, clients: Clients) {
           "Notification template code, e.g. ORDER_CONFIRMED, PAYMENT_SUCCESS, FARMER_VERIFIED"
         ),
       templateVars: z
-        .record(z.string())
+        .record(z.string(), z.string())
         .optional()
         .describe("Template variable substitutions"),
     },
