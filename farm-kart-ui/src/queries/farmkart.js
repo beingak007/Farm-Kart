@@ -160,3 +160,13 @@ export function useMandiPrices(params) {
     staleTime: 10 * 60_000,
   });
 }
+
+/** Yard buying-price board — public read, so guests see it on the explore pages too. */
+export function useYardPriceBoard(filters = {}) {
+  const token = useToken();
+  return useQuery({
+    queryKey: ['yard-prices', filters],
+    queryFn: ({ signal }) => api.yardPriceBoard(filters, token, signal),
+    staleTime: 5 * 60_000,
+  });
+}

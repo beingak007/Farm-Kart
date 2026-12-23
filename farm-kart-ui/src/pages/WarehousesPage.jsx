@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { money } from '../queries/format';
 import {
@@ -17,8 +18,9 @@ const inDays = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(
  * then book a specific warehouse or auto-book the nearest one.
  */
 export default function WarehousesPage() {
-  const { auth } = useAuth();
-  const [farmerId, setFarmerId] = useStored(`farmkart_farmer_${auth.userId}`, auth.userId);
+  // Warehouse details are open to everyone (store-locations style); only booking needs login.
+  const { auth, isAuthenticated } = useAuth();
+  const [farmerId, setFarmerId] = useStored(`farmkart_farmer_${auth?.userId ?? 'guest'}`, auth?.userId ?? '');
   const [search, setSearch] = useState(null); // params of the submitted search
   const [geoError, setGeoError] = useState('');
   const nearby = useNearbyWarehouses(search);
@@ -40,7 +42,7 @@ export default function WarehousesPage() {
   const submit = (e) => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.target));
-    setFarmerId(Number(data.farmerId));
+    if (data.farmerId) setFarmerId(Number(data.farmerId));
     setSearch({
       lat: data.lat, lng: data.lng, tons: data.tons, radiusKm: data.radiusKm,
       startDate: data.startDate, endDate: data.endDate,
@@ -79,8 +81,13 @@ export default function WarehousesPage() {
         <label className="field">Latitude<input name="lat" type="number" step="any" min="-90" max="90" required /></label>
         <label className="field">Longitude<input name="lng" type="number" step="any" min="-180" max="180" required /></label>
         <label className="field">Search radius (km)<input name="radiusKm" type="number" min="1" defaultValue="100" required /></label>
-        <label className="field">Farmer ID<input name="farmerId" type="number" min="1" defaultValue={farmerId} required /></label>
-        <label className="field">Contact mobile<input name="farmerContact" type="tel" pattern="[0-9]{10}" title="10 digits" required /></label>
+        {/* booking-only fields; guests browse details without them */}
+        {isAuthenticated && (
+          <>
+            <label className="field">Farmer ID<input name="farmerId" type="number" min="1" defaultValue={farmerId} required /></label>
+            <label className="field">Contact mobile<input name="farmerContact" type="tel" pattern="[0-9]{10}" title="10 digits" required /></label>
+          </>
+        )}
         <div className="inline-form">
           <button type="button" className="btn-ghost" onClick={useMyLocation}>📍 Use my location</button>
           <button type="submit" className="btn-primary">Find warehouses</button>
@@ -92,9 +99,13 @@ export default function WarehousesPage() {
         <>
           <div className="line">
             <h2>Nearest first</h2>
-            <button type="button" className="btn-primary" disabled={smartBook.isPending} onClick={autoBook}>
-              {smartBook.isPending ? 'Booking…' : '⚡ Auto-book nearest'}
-            </button>
+            {isAuthenticated ? (
+              <button type="button" className="btn-primary" disabled={smartBook.isPending} onClick={autoBook}>
+                {smartBook.isPending ? 'Booking…' : '⚡ Auto-book nearest'}
+              </button>
+            ) : (
+              <Link to="/login" className="btn-primary">Login to book</Link>
+            )}
           </div>
           {smartBook.isError && <div className="error-banner" role="alert">{smartBook.error.message}</div>}
           {smartBook.isSuccess && (
@@ -124,6 +135,7 @@ export default function WarehousesPage() {
 }
 
 function WarehouseCard({ warehouse: w, search, farmerId }) {
+  const { isAuthenticated } = useAuth();
   const [open, setOpen] = useState(false);
   const detail = useWarehouseDetail(open ? w.id : null);
   const book = useBookWarehouse();
@@ -157,10 +169,12 @@ function WarehouseCard({ warehouse: w, search, farmerId }) {
         </button>
         {book.isSuccess
           ? <span className="tag">Booked — booking #{book.data}</span>
-          : (
+          : isAuthenticated ? (
             <button type="button" className="btn-primary" disabled={book.isPending} onClick={rent}>
               {book.isPending ? 'Booking…' : `Rent for ${money(w.estimatedRent)}`}
             </button>
+          ) : (
+            <Link to="/login" className="btn-primary">Login to rent</Link>
           )}
       </div>
       {book.isError && <div className="error-banner" role="alert">{book.error.message}</div>}
