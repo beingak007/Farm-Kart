@@ -7,16 +7,20 @@
 }
 
 :root {
-  /* Design tokens — mirror the YagnaIQ (Material deep-purple) light theme */
-  --primary-900: #311b92;
-  --primary-dark: #6200ea;
-  --primary: #651fff;
-  --primary-light: #7c4dff;
-  --primary-lighter: #ede7f6;
-  --primary-outline: rgba(103, 58, 183, 0.5);
-  --primary-hover-bg: rgba(103, 58, 183, 0.04);
-  --primary-selected-bg: rgba(103, 58, 183, 0.08);
-  --bg: #f7f8fb;
+  /* Design tokens — Farm Kart agri-green light theme (fresh-produce
+     marketplaces like BigBasket/DeHaat read green, not purple) */
+  --primary-900: #1b5e20;
+  --primary-dark: #2e7d32;
+  --primary: #388e3c;
+  --primary-light: #66bb6a;
+  --primary-lighter: #e8f5e9;
+  --primary-outline: rgba(46, 125, 50, 0.5);
+  --primary-hover-bg: rgba(46, 125, 50, 0.05);
+  --primary-selected-bg: rgba(46, 125, 50, 0.1);
+  /* harvest amber — small highlights only (badges, price accents) */
+  --accent: #ef6c00;
+  --accent-lighter: #fff3e0;
+  --bg: #f6f8f4;
   --white: #ffffff;
   --text: rgba(0, 0, 0, 0.87);
   --muted: rgba(0, 0, 0, 0.6);
@@ -102,6 +106,40 @@ input:focus {
   background: transparent;
   color: var(--primary);
   font-weight: 500;
+}
+
+/* A link styled as a filled button must keep the button's text color:
+   this outranks the page-wide `.shop-main a { color: ... }` rule that
+   was turning the primary CTA's label invisible. */
+.shop-main a.btn-primary,
+a.btn-primary {
+  color: var(--white);
+}
+
+.btn-outline {
+  display: inline-block;
+  background: var(--white);
+  color: var(--primary-dark);
+  border: 1px solid var(--primary-outline);
+  padding: 0.7rem 1.4rem;
+  border-radius: var(--radius-field);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.btn-outline:hover {
+  background: var(--primary-hover-bg);
+  border-color: var(--primary);
+}
+
+.shop-main a.btn-outline {
+  color: var(--primary-dark);
+  text-decoration: none;
+}
+
+.muted {
+  color: var(--muted);
 }
 
 .error-banner {
