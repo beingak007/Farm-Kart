@@ -42,17 +42,28 @@ project's variables (a remote company `MYSQL_DATASOURCE_URL`, a too-short
 `JWT_SECRET`). Spring prefers env vars over `application.yml` defaults, so a
 bare run can silently hit the **wrong database**. Always pin the env first.
 
-### 1. Environment file
+### 1. Environment file — one file, whole stack
 
-Copy the example and keep your real copy out of git (`*.env` is gitignored):
+**`dev-local.env.example`** (repo root) is a flat, sectioned KEY=VALUE file that
+every service reads — point at it directly, no copy needed (all values are
+local defaults, no secrets):
+
+- **IntelliJ**: Run Config → EnvFile plugin → select `dev-local.env.example`
+- **Shell**: `set -a && source dev-local.env.example && set +a`
+- **Docker**: `docker compose --env-file dev-local.env.example ...`
+
+Sections: mysql (farmkart / notification / agent), postgres (framework /
+warehouse), redis, kafka, jwt, eureka/discovery, gateway (+ static-routing
+upstream URLs incl. `SECURITY_URL=http://localhost:8093`), sms (console),
+oauth/sso, aws s3, elasticsearch, agent llm, observability.
+
+To add real secrets (`OPENAI_API_KEY`, `GOOGLE_CLIENT_ID`, AWS keys) first:
 
 ```bash
-cp microservices_platform/security/local.env.example microservices_platform/security/local.env
+cp dev-local.env.example dev-local.env     # *.env is gitignored — never pushed
 ```
 
-The file pins: `SPRING_PROFILES_ACTIVE=dev`, local MySQL (`farmkart`/`farmkart`),
-local Redis, local Kafka, the shared dev `JWT_SECRET`, `EUREKA_ENABLED=false`,
-`SMS_PROVIDER=console` and empty OAuth client ids. See the comments inside it.
+For standalone security-service debugging set `EUREKA_ENABLED=false` in your copy.
 
 ### 2. Start the infra
 
@@ -93,9 +104,9 @@ migrations haven't run yet → do the step above.
    `com.farmkart.security.rest.SecurityServiceApplication`
    (module `security-rest`).
 3. Active profiles: `dev`.
-4. Environment variables: paste the contents of `local.env`
-   (or install the *EnvFile* plugin and point it at the file). **Do not skip
-   this** — otherwise the IDE may inherit the wrong shell env.
+4. Environment variables: point the *EnvFile* plugin at `dev-local.env.example`
+   (repo root), or paste its contents. **Do not skip this** — otherwise the IDE
+   may inherit the wrong shell env.
 5. Set breakpoints in `AuthService`, `OtpService`, `OAuthService`,
    `JwtAuthenticationFilter` (common-rest) and hit Debug.
 
