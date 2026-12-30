@@ -1,5 +1,7 @@
 # Run Farm Kart locally at www.farmkart.com (IntelliJ + Spring Boot)
 
+> On a **Windows laptop**? Same setup, Windows commands: [WINDOWS.md](WINDOWS.md).
+
 Everything below is **local-only**: the `/etc/hosts` trick makes
 `www.farmkart.com` resolve to your own machine. Nobody else on the internet
 sees it. (For the real public domain you would need to buy `farmkart.com`,
