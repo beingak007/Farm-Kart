@@ -23,16 +23,12 @@ public class OpenApiConfig {
                 .info(new Info()
                         .title("Farm Kart API")
                         .description("""
-                                REST API for Farm Kart — mobile OTP login, Google OAuth, \
-                                product sheets, orders, and notifications.
+                                REST API for Farm Kart — product sheets, orders, and notifications.
 
-                                **OTP login flow**
-                                1. `POST /api/v1/auth/send-otp` — send 6-digit OTP via SMS
-                                2. `POST /api/v1/auth/verify-otp` — verify OTP and receive JWT
-
-                                **Google login flow**
-                                1. Obtain Google ID token on the frontend
-                                2. `POST /api/v1/auth/oauth/login` with provider `GOOGLE`
+                                **Authentication** moved to the Security Service \
+                                (`/security-service/api/v1/auth/...`): registration, password login, \
+                                mobile OTP, Google/Microsoft OAuth, and logout live there. The JWT it \
+                                issues is used as the Bearer token on every endpoint here.
                                 """)
                         .version("v1")
                         .contact(new Contact().name("Farm Kart").email("support@farmkart.local"))
@@ -42,6 +38,7 @@ public class OpenApiConfig {
                                 .type(SecurityScheme.Type.HTTP)
                                 .scheme("bearer")
                                 .bearerFormat("JWT")
-                                .description("JWT access token returned by verify-otp, login, or oauth/login")));
+                                .description("JWT access token issued by the Security Service "
+                                        + "(/security-service/api/v1/auth: verify-otp, login, or oauth/login)")));
     }
 }

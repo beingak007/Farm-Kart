@@ -10,6 +10,10 @@ export default defineConfig({
         target: 'http://localhost:8080',
         changeOrigin: true,
       },
+      '/security-service': {
+        target: 'http://localhost:8093',
+        changeOrigin: true,
+      },
     },
   },
 });

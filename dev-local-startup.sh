@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ─────────────────────────────────────────────────────────────────────────────
 # Farm Kart — local startup
-# Starts discovery (Eureka), API gateway, farm-kart-app app, notification, agent, UI.
+# Starts discovery (Eureka), API gateway, farm-kart-app app, security, notification, agent, UI.
 # Prerequisites: Java 21+, Maven 3.9+, MySQL running
 # Kafka: run ./scripts/kafka-infra.sh start  (or external broker on :9092)
 # ─────────────────────────────────────────────────────────────────────────────
@@ -63,10 +63,11 @@ fi
 
 # ── Service port map ──────────────────────────────────────────────────────────
 #   discovery-service :8084  (Eureka dashboard)
-#   api-gateway       :8079  (single entry → /farm-kart, /notification-service, /agent-service)
+#   api-gateway       :8079  (single entry → /farm-kart, /security-service, /notification-service, /agent-service)
 #   farm-kart-app app   :8080
 #   notification      :8087
 #   agent             :8091
+#   security          :8093
 
 EUREKA_OPTS="-DEUREKA_ENABLED=${EUREKA_ENABLED} -DEUREKA_SERVER_URL=${EUREKA_SERVER_URL}"
 
@@ -79,6 +80,11 @@ sleep 3
 # 2) Domain services
 start_service "fk-app" \
     "$BOOT/farm-kart-app/farm-kart-app-rest/target/farm-kart-app-rest-*.jar" \
+    "${PROFILE_OPTS} ${EUREKA_OPTS} -DMYSQL_DATASOURCE_URL=jdbc:mysql://$DB_HOST:$DB_PORT/farmkart?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true -DMYSQL_DATASOURCE_USERNAME=$DB_USER -DMYSQL_DATASOURCE_PASSWORD=$DB_PASS"
+
+# security-service shares the farmkart schema that fk-app migrates: start it after fk-app
+start_service "fk-security" \
+    "$BOOT/security/security-rest/target/security-rest-*.jar" \
     "${PROFILE_OPTS} ${EUREKA_OPTS} -DMYSQL_DATASOURCE_URL=jdbc:mysql://$DB_HOST:$DB_PORT/farmkart?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true -DMYSQL_DATASOURCE_USERNAME=$DB_USER -DMYSQL_DATASOURCE_PASSWORD=$DB_PASS"
 
 start_service "fk-notification" \
@@ -114,6 +120,7 @@ echo "  ─────────────    ─────────�
 echo "  fk-discovery     http://localhost:8084          (Eureka UI)"
 echo "  fk-gateway       http://localhost:8079          (API Gateway entry)"
 echo "  fk-app           http://localhost:8080/farm-kart/swagger-ui.html"
+echo "  fk-security      http://localhost:8093/security-service/swagger-ui.html"
 echo "  fk-notification  http://localhost:8087/notification-service/swagger-ui.html"
 echo "  fk-agent         http://localhost:8091/agent-service/swagger-ui.html"
 echo "  via gateway      http://localhost:8079/farm-kart/swagger-ui.html"

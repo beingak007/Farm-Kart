@@ -102,25 +102,13 @@ farmkart:
     enabled: true
   upload:
     dir: ${SHEET_UPLOAD_DIR:./uploads/sheets}
+  # Token VALIDATION only: the security-service issues tokens (and owns the
+  # OTP/SMS/OAuth config); the secret must match it.
   jwt:
     secret: ${JWT_SECRET:change-me-in-production-use-at-least-256-bits-secret-key-here}
     access-token-expiry-minutes: 15
-    refresh-token-expiry-days: 7
   security:
     enabled: true
-  otp:
-    ttl-minutes: 5
-    max-send-requests: 3
-    send-rate-window-minutes: 15
-    max-verify-attempts: 5
-    lock-duration-minutes: 15
-  sms:
-    provider: ${SMS_PROVIDER:console}
-    api-key: ${FAST2SMS_API_KEY:}
-    sender-id: ${SMS_SENDER_ID:FARMKT}
-  oauth:
-    google-client-id: ${GOOGLE_CLIENT_ID:}
-    microsoft-client-id: ${MICROSOFT_CLIENT_ID:}
 
   # Product catalog search (merged module)
   elasticsearch:

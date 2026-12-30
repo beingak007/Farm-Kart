@@ -38,6 +38,8 @@
         <module>admin</module>
         <module>reporting</module>
         <module>ai-advisory</module>
+        <!-- Security (authentication) service -->
+        <module>security</module>
         <!-- AI Agent + MCP -->
         <module>agent</module>
         <!-- Platform: service discovery + API gateway (Farm Kart-style) -->
@@ -393,6 +395,22 @@
             <dependency>
                 <groupId>com.farmkart</groupId>
                 <artifactId>admin-rest</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <!-- Security service -->
+            <dependency>
+                <groupId>com.farmkart</groupId>
+                <artifactId>security-client</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.farmkart</groupId>
+                <artifactId>security-services</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.farmkart</groupId>
+                <artifactId>security-rest</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <!-- Agent service -->

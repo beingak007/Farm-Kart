@@ -1,0 +1,30 @@
+spring:
+  config:
+    import: optional:classpath:config/application-prod-common.yml
+  jpa:
+    show-sql: false
+  # No default in prod: a missing env var fails startup instead of silently
+  # connecting with the dev credentials (ADR-0010).
+  datasource:
+    password: ${MYSQL_DATASOURCE_PASSWORD}
+    hikari:
+      maximum-pool-size: 20
+
+farmkart:
+  # This service ISSUES the platform's JWTs: the signing key must come from the
+  # environment, never the dev default (ADR-0010).
+  jwt:
+    secret: ${JWT_SECRET}
+  sms:
+    provider: ${SMS_PROVIDER}
+    api-key: ${FAST2SMS_API_KEY}
+  oauth:
+    google-client-id: ${GOOGLE_CLIENT_ID}
+    microsoft-client-id: ${MICROSOFT_CLIENT_ID:}
+
+# Structured JSON logs in production (ECS format; includes MDC requestId and,
+# when tracing is enabled, traceId/spanId) — ADR-0009.
+logging:
+  structured:
+    format:
+      console: ecs

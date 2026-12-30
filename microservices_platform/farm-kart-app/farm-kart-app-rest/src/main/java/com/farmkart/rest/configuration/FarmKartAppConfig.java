@@ -25,8 +25,6 @@ import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.scheduling.annotation.EnableAsync;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
 import javax.sql.DataSource;
 import java.util.HashMap;
@@ -171,10 +169,5 @@ public class FarmKartAppConfig {
                 new FlywayContextDescriptor("product_catalog", "classpath:db/migration/mysql/product_catalog"),
                 new FlywayContextDescriptor("reporting", "classpath:db/migration/mysql/reporting"),
                 new FlywayContextDescriptor("ai_advisory", "classpath:db/migration/mysql/ai_advisory")));
-    }
-
-    @Bean
-    PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
     }
 }
