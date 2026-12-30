@@ -42,7 +42,11 @@ class ArchitectureRulesTest {
             "com.farmkart.rest..",
             "com.farmkart.service..",
             "com.farmkart.repository..",
-            "com.farmkart.client.."
+            "com.farmkart.client..",
+            // The security service is the core app's extracted auth: it shares the
+            // user store (com.farmkart.repository), so it sits with the core
+            // packages, and no domain module may reach into it.
+            "com.farmkart.security.."
     );
 
     private static JavaClasses farmkartClasses;

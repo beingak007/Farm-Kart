@@ -21,8 +21,6 @@ farmkart:
     bucket: ${AWS_S3_BUCKET:farmkart-dev-uploads}
   kafka:
     consumer-group: farmkart-backend-dev
-  sms:
-    provider: console
 
 management:
   endpoints:

@@ -38,6 +38,11 @@
             <artifactId>agent-rest</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <dependency>
+            <groupId>com.farmkart</groupId>
+            <artifactId>security-rest</artifactId>
+            <version>${project.version}</version>
+        </dependency>
 
         <dependency>
             <groupId>com.tngtech.archunit</groupId>

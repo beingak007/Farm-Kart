@@ -3,6 +3,7 @@
 #
 # Builds one image per deployable via a MATRIX (parallel):
 #   - farm-kart-app     (merged monolith, :8080)
+#   - security (:8093)
 #   - notification (:8087)
 #   - agent   (:8091)
 #
@@ -52,6 +53,8 @@ jobs:
         include:
           - image: farm-kart-app
             dockerfile: microservices_platform/farm-kart-app/Dockerfile
+          - image: security
+            dockerfile: microservices_platform/security/Dockerfile
           - image: notification
             dockerfile: microservices_platform/notification/Dockerfile
           - image: agent

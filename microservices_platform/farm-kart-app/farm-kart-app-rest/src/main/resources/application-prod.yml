@@ -32,8 +32,6 @@ farmkart:
     consumer-group: ${KAFKA_CONSUMER_GROUP:farmkart-backend}
   jwt:
     secret: ${JWT_SECRET}
-  sms:
-    provider: ${SMS_PROVIDER:fast2sms}
 
 # Structured JSON logs in production (ECS format; includes MDC requestId and,
 # when tracing is enabled, traceId/spanId) — ADR-0009.

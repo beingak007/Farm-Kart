@@ -16,7 +16,8 @@ public enum FkServiceNameEnum implements StringValuedEnum {
     PRODUCT_CATALOG("product-catalog-service"),
     REPORTING("reporting-service"),
     AI_ADVISORY("ai-advisory-service"),
-    AGENT("agent-service");
+    AGENT("agent-service"),
+    SECURITY("security-service");
 
     private final String value;
 

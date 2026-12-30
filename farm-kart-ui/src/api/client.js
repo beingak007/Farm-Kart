@@ -4,11 +4,24 @@ import { ApiClientError, parseApiResponse } from './errors';
 export { ApiClientError };
 
 const API_BASE = '/farm-kart/api/v1';
+// Authentication lives in the standalone security-service microservice.
+const SECURITY_API_BASE = '/security-service/api/v1';
 
 async function request(path, options = {}) {
   trackLoading(true);
   try {
     const response = await fetch(`${API_BASE}${path}`, options);
+    const json = await parseApiResponse(response);
+    return json.data;
+  } finally {
+    trackLoading(false);
+  }
+}
+
+async function securityRequest(path, options = {}) {
+  trackLoading(true);
+  try {
+    const response = await fetch(`${SECURITY_API_BASE}${path}`, options);
     const json = await parseApiResponse(response);
     return json.data;
   } finally {
@@ -28,7 +41,7 @@ async function fetchWithLoading(url, options = {}) {
 }
 
 export async function login(username, password) {
-  return request('/auth/login', {
+  return securityRequest('/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ username, password }),
@@ -36,7 +49,7 @@ export async function login(username, password) {
 }
 
 export async function forgotPassword(username) {
-  return request('/auth/forgot-password', {
+  return securityRequest('/auth/forgot-password', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ username }),
@@ -44,7 +57,7 @@ export async function forgotPassword(username) {
 }
 
 export async function resetPassword(username, otp, newPassword) {
-  return request('/auth/reset-password', {
+  return securityRequest('/auth/reset-password', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ username, otp, newPassword }),
@@ -52,7 +65,7 @@ export async function resetPassword(username, otp, newPassword) {
 }
 
 export async function oauthLogin(provider, { idToken, accessToken }) {
-  return request('/auth/oauth/login', {
+  return securityRequest('/auth/oauth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ provider, idToken, accessToken }),
@@ -60,7 +73,7 @@ export async function oauthLogin(provider, { idToken, accessToken }) {
 }
 
 export async function verifyOtp(mobile, otp) {
-  return request('/auth/verify-otp', {
+  return securityRequest('/auth/verify-otp', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ mobile, otp }),
@@ -68,7 +81,7 @@ export async function verifyOtp(mobile, otp) {
 }
 
 export async function sendOtp(mobile) {
-  return request('/auth/send-otp', {
+  return securityRequest('/auth/send-otp', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ mobile }),

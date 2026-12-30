@@ -14,6 +14,12 @@ spring:
             - Path=/farm-kart/**
           filters:
             - PreserveHostHeader
+        - id: security
+          uri: ${SECURITY_URL:http://localhost:8093}
+          predicates:
+            - Path=/security-service/**
+          filters:
+            - PreserveHostHeader
         - id: notification
           uri: ${NOTIFICATION_URL:http://localhost:8087}
           predicates:

@@ -65,10 +65,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: farm-kart-jars-${{ github.sha }}
-          # Only the 3 deployables produce runnable Spring Boot jars
+          # Only the deployables produce runnable Spring Boot jars
           # (artifact paths are workspace-relative, hence the prefix)
           path: |
             microservices_platform/farm-kart-app/farm-kart-app-rest/target/farm-kart-app-rest-*.jar
+            microservices_platform/security/security-rest/target/security-rest-*.jar
             microservices_platform/notification/notification-rest/target/notification-rest-*.jar
             microservices_platform/agent/agent-rest/target/agent-rest-*.jar
             microservices_platform/discovery-service/discovery-service-rest/target/discovery-service-rest-*.jar

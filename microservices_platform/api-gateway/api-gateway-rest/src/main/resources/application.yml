@@ -87,6 +87,37 @@ spring:
                 name: farmKartCb
                 fallbackUri: forward:/gateway-fallback
 
+        # ── Security (authentication) ────────────────────────────────────────
+        - id: security-health
+          uri: lb://security-service
+          predicates:
+            - Path=/security-service/actuator/health,/security-service/actuator/health/**,/security-service/actuator/info
+          filters:
+            - PreserveHostHeader
+
+        - id: security-actuator-block
+          uri: forward:/gateway-denied
+          predicates:
+            - Path=/security-service/actuator/**
+
+        - id: security-docs
+          uri: lb://security-service
+          predicates:
+            - Path=/security-service/swagger-ui.html,/security-service/swagger-ui/**,/security-service/v3/api-docs,/security-service/v3/api-docs/**
+          filters:
+            - PreserveHostHeader
+
+        - id: security
+          uri: lb://security-service
+          predicates:
+            - Path=/security-service/**
+          filters:
+            - PreserveHostHeader
+            - name: CircuitBreaker
+              args:
+                name: securityCb
+                fallbackUri: forward:/gateway-fallback
+
         # ── Notification ───────────────────────────────────────────────────
         - id: notification-health
           uri: lb://notification-service

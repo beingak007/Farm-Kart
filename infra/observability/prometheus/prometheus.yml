@@ -14,6 +14,11 @@ scrape_configs:
     static_configs:
       - targets: ["host.docker.internal:8080"]
 
+  - job_name: security
+    metrics_path: /security-service/actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8093"]
+
   - job_name: notification
     metrics_path: /notification-service/actuator/prometheus
     static_configs:
