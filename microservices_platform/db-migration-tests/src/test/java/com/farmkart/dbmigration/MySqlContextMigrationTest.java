@@ -25,16 +25,16 @@ class MySqlContextMigrationTest {
 
     /** Mirrors the context list wired in FarmKartAppConfig. */
     private static final List<FlywayContextDescriptor> CONTEXTS = List.of(
-            new FlywayContextDescriptor("core", "classpath:db/migration/mysql/core"),
-            new FlywayContextDescriptor("farmer", "classpath:db/migration/mysql/farmer"),
-            new FlywayContextDescriptor("buyer", "classpath:db/migration/mysql/buyer"),
-            new FlywayContextDescriptor("logistics", "classpath:db/migration/mysql/logistics"),
-            new FlywayContextDescriptor("warehouse", "classpath:db/migration/mysql/warehouse"),
-            new FlywayContextDescriptor("market_price", "classpath:db/migration/mysql/market_price"),
-            new FlywayContextDescriptor("admin", "classpath:db/migration/mysql/admin"),
-            new FlywayContextDescriptor("product_catalog", "classpath:db/migration/mysql/product_catalog"),
-            new FlywayContextDescriptor("reporting", "classpath:db/migration/mysql/reporting"),
-            new FlywayContextDescriptor("ai_advisory", "classpath:db/migration/mysql/ai_advisory"));
+            new FlywayContextDescriptor("core", "classpath:db/migration/mysql/farmkart_main/core"),
+            new FlywayContextDescriptor("farmer", "classpath:db/migration/mysql/farmkart_main/farmer"),
+            new FlywayContextDescriptor("buyer", "classpath:db/migration/mysql/farmkart_main/buyer"),
+            new FlywayContextDescriptor("logistics", "classpath:db/migration/mysql/farmkart_main/logistics"),
+            new FlywayContextDescriptor("warehouse", "classpath:db/migration/mysql/farmkart_warehouse/warehouse"),
+            new FlywayContextDescriptor("market_price", "classpath:db/migration/mysql/farmkart_main/market_price"),
+            new FlywayContextDescriptor("admin", "classpath:db/migration/mysql/farmkart_main/admin"),
+            new FlywayContextDescriptor("product_catalog", "classpath:db/migration/mysql/farmkart_main/product_catalog"),
+            new FlywayContextDescriptor("reporting", "classpath:db/migration/mysql/farmkart_main/reporting"),
+            new FlywayContextDescriptor("ai_advisory", "classpath:db/migration/mysql/farmkart_main/ai_advisory"));
 
     @Container
     private static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0");

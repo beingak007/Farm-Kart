@@ -45,7 +45,7 @@ Maven from the terminal (no bash on Windows — use the `.cmd` wrapper):
 
 ```powershell
 cd microservices_platform
-.\mvnw.cmd -pl security\security-rest spring-boot:run "-Dspring-boot.run.profiles=dev"
+.\mvnw.cmd -pl security\security spring-boot:run "-Dspring-boot.run.profiles=dev"
 ```
 
 ## 4. UI

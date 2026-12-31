@@ -14,10 +14,10 @@ file into the right engine/context directory, and refuses engine/context mismatc
 cd microservices_platform
 # Named migration (name is optional on both engines)
 ./mvnw migration:create -Ddatabase=mysql -Dcontext=farmer -Dname=add_kyc_document_column
-#   → farmer/farmer-repository/src/main/resources/db/migration/mysql/farmer/V<epoch>__add_kyc_document_column.sql
+#   → db-migration/src/main/resources/db/migration/mysql/farmer/V<epoch>__add_kyc_document_column.sql
 # Nameless form
 ./mvnw migration:create -Ddatabase=postgresql -Dcontext=framework
-#   → framework/framework-repository/src/main/resources/db/migration/postgresql/framework/V<epoch>.sql
+#   → db-migration/src/main/resources/db/migration/postgresql/framework/V<epoch>.sql
 ```
 
 The short `migration:` prefix needs a one-time entry in `~/.m2/settings.xml`
@@ -57,11 +57,11 @@ location, and the generator validates the pair):
 
 | Target | Location | History table |
 |---|---|---|
-| Shared MySQL `farmkart` | `{module}-repository/src/main/resources/db/migration/mysql/{context}/` | `flyway_schema_history_{context}` |
-| framework (PG) | `framework-repository/.../db/migration/postgresql/framework/` | `flyway_schema_history` |
-| warehouse-app (PG) | `warehouse-repository/.../db/migration/postgresql/warehouse_app/` | `flyway_schema_history` |
-| notification (MySQL) | `notification-repository/.../db/migration/mysql/notification/` | `flyway_schema_history` |
-| agent (MySQL) | `agent-repository/.../db/migration/mysql/agent/` | `flyway_schema_history` |
+| Shared MySQL `farmkart` | `{module}-db-migration/src/main/resources/db/migration/mysql/{context}/` | `flyway_schema_history_{context}` |
+| framework (PG) | `framework/.../db/migration/postgresql/framework/` | `flyway_schema_history` |
+| warehouse-app (PG) | `warehouse/.../db/migration/postgresql/warehouse_app/` | `flyway_schema_history` |
+| notification (MySQL) | `notification/.../db/migration/mysql/notification/` | `flyway_schema_history` |
+| agent (MySQL) | `agent/.../db/migration/mysql/agent/` | `flyway_schema_history` |
 
 Moving a migration file never disturbs applied history: Flyway records
 version/description/checksum, not location (the 2026-12 move from

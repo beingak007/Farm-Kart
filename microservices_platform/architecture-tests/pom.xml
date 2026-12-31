@@ -22,28 +22,26 @@
     </description>
 
     <dependencies>
-        <!-- Production classes under test: the deployables pull in every module. -->
         <dependency>
             <groupId>com.farmkart</groupId>
-            <artifactId>farm-kart-app-rest</artifactId>
+            <artifactId>farm-kart-app</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
             <groupId>com.farmkart</groupId>
-            <artifactId>notification-rest</artifactId>
+            <artifactId>notification</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
             <groupId>com.farmkart</groupId>
-            <artifactId>agent-rest</artifactId>
+            <artifactId>agent</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
             <groupId>com.farmkart</groupId>
-            <artifactId>security-rest</artifactId>
+            <artifactId>security</artifactId>
             <version>${project.version}</version>
         </dependency>
-
         <dependency>
             <groupId>com.tngtech.archunit</groupId>
             <artifactId>archunit-junit5</artifactId>

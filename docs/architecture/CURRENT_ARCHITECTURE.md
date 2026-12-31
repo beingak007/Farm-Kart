@@ -36,10 +36,10 @@ Only five Spring Boot applications exist (verified: `@SpringBootApplication` cla
 | `discovery-service` | 8084 | — | Eureka server |
 
 The merge is implemented in
-`farm-kart-app/farm-kart-app-rest/.../FarmKartAppConfig.java`:
+`farm-kart-app/.../FarmKartAppConfig.java`:
 `@ComponentScan` / `@EntityScan` / `@EnableJpaRepositories` over the nine domain
-packages, and `farm-kart-app-rest/pom.xml` depends on the nine domain `-rest` modules
-plus `framework-repository`. Agent's config confirms it:
+packages, and `farm-kart-app/pom.xml` depends on the nine domain `-rest` modules
+plus `framework`. Agent's config confirms it:
 *"All domain APIs now live in the single Farm Kart app (port 8080)"* and every
 `farmkart.services.*-url` points to the same `FARMKART_APP_URL`.
 
@@ -87,7 +87,7 @@ framework, sheets, currencies).
 | `farmkart_agent` | MySQL 8 | agent service | Boot Flyway, `db/migration/agent` |
 | Elasticsearch 8.15 | — | product-catalog (crop search), index `farmkart_crops` | Mapping JSON in `elasticsearch-manager`; applied out-of-band |
 | Redis 7 | — | shared: cache (`FkCacheNames`), OTP state, JWT revocation list | n/a |
-| Cassandra | — | **dormant** — one CQL file in `product-catalog-rest/.../cassandra/migration/`, but no Cassandra runtime config and none in docker-compose | n/a |
+| Cassandra | — | **dormant** — one CQL file in `product-catalog/.../cassandra/migration/`, but no Cassandra runtime config and none in docker-compose | n/a |
 
 Conventions (consistent and real): epoch-second Flyway versions
 (`V1719504200__FARM-010.sql`), per-domain location directories, `scripts/create-migration.sh`
@@ -121,7 +121,7 @@ in one JVM: primary MySQL, framework PostgreSQL, warehouse-app PostgreSQL.
   - admin (inside the monolith): `PlatformAuditConsumer` (9 topics → audit log).
 - **Idempotency**: both consumers deduplicate by `eventId` via `DurableEventGuard`
   backed by `processed_events` tables — **but the class is copy-pasted in
-  notification-services and admin-services**. An in-memory `EventProcessingGuard` in
+  notification and admin**. An in-memory `EventProcessingGuard` in
   starter-common is explicitly documented as dev-only and is not used by the durable
   consumers.
 - Events are published from inside `@Transactional` methods (e.g. `OrderService`,
