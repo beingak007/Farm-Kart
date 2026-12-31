@@ -1,6 +1,6 @@
-package com.farmkart.repository;
+package com.farmkart.trade.repository;
 
-import com.farmkart.repository.entity.Payment;
+import com.farmkart.trade.repository.entity.Payment;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

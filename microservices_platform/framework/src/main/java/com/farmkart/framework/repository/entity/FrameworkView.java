@@ -1,7 +1,7 @@
 package com.farmkart.framework.repository.entity;
 
 import com.farmkart.framework.client.enums.FkViewType;
-import com.farmkart.starter.common.persistence.FkAuditEntity;
+import com.farmkart.starter.common.persistence.FkAuditableEntity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -31,7 +31,7 @@ import java.util.Map;
 @Entity
 @Table(name = "fk_views",
        uniqueConstraints = @UniqueConstraint(columnNames = {"model_id", "view_name"}))
-public class FrameworkView extends FkAuditEntity {
+public class FrameworkView extends FkAuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

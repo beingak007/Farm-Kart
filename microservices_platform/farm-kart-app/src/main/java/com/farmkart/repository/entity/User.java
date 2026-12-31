@@ -2,7 +2,7 @@ package com.farmkart.repository.entity;
 
 import com.farmkart.client.enums.UserRole;
 import com.farmkart.client.enums.AuthProvider;
-import com.farmkart.starter.common.persistence.FkAuditEntity;
+import com.farmkart.starter.common.persistence.FkAuditableEntity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -11,7 +11,7 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "users")
-public class User extends FkAuditEntity {
+public class User extends FkAuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

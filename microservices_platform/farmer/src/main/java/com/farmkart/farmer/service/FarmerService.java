@@ -31,7 +31,7 @@ public class FarmerService {
         this.eventPublisher = eventPublisher;
     }
 
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     public FarmerResponse onboard(FarmerOnboardRequest req) {
         if (farmerRepo.existsByUserId(req.userId())) {
             throw new BusinessException(409, "Farmer profile already exists for userId: " + req.userId());
@@ -60,36 +60,36 @@ public class FarmerService {
         return toResponse(farmer);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public FarmerResponse getByUserId(Long userId) {
         Farmer farmer = farmerRepo.findByUserId(userId)
                 .orElseThrow(() -> new BusinessException(404, "Farmer not found for userId: " + userId));
         return toResponse(farmer);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public FarmerResponse getById(Long farmerId) {
         Farmer farmer = farmerRepo.findById(farmerId)
                 .orElseThrow(() -> new BusinessException(404, "Farmer not found: " + farmerId));
         return toResponse(farmer);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public Page<FarmerResponse> listByState(String state, Pageable pageable) {
         return farmerRepo.findByState(state, pageable).map(this::toResponse);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public Page<FarmerResponse> listByStatus(FarmerStatus status, Pageable pageable) {
         return farmerRepo.findByStatus(status, pageable).map(this::toResponse);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public Page<FarmerResponse> listAll(Pageable pageable) {
         return farmerRepo.findAll(pageable).map(this::toResponse);
     }
 
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     public FarmerResponse updateFarm(Long farmerId, FarmUpdateRequest req) {
         Farmer farmer = farmerRepo.findById(farmerId)
                 .orElseThrow(() -> new BusinessException(404, "Farmer not found: " + farmerId));
@@ -103,7 +103,7 @@ public class FarmerService {
         return toResponse(farmerRepo.save(farmer));
     }
 
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     public FarmerResponse verify(Long farmerId) {
         Farmer farmer = farmerRepo.findById(farmerId)
                 .orElseThrow(() -> new BusinessException(404, "Farmer not found: " + farmerId));
@@ -114,7 +114,7 @@ public class FarmerService {
         return toResponse(farmer);
     }
 
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     public FarmerResponse suspend(Long farmerId) {
         Farmer farmer = farmerRepo.findById(farmerId)
                 .orElseThrow(() -> new BusinessException(404, "Farmer not found: " + farmerId));

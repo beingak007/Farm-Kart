@@ -32,7 +32,7 @@ public class ReportingService {
         this.objectMapper = objectMapper;
     }
 
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     public ReportResponse submitReport(ReportRequest req, Long requestedByUserId) {
         ReportJob job = new ReportJob();
         job.setReportType(req.reportType());
@@ -50,13 +50,13 @@ public class ReportingService {
         return toResponse(job, List.of());
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public ReportResponse getJob(Long jobId) {
         return toResponse(reportRepo.findById(jobId)
                 .orElseThrow(() -> new BusinessException(404, "Report job not found: " + jobId)), List.of());
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public Page<ReportResponse> listByType(String reportType, Pageable pageable) {
         return reportRepo.findByReportType(reportType, pageable)
                 .map(j -> toResponse(j, List.of()));

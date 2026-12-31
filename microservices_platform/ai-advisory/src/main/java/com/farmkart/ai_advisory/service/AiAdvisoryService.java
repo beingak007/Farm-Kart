@@ -39,7 +39,7 @@ public class AiAdvisoryService {
         this.objectMapper = objectMapper;
     }
 
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     public CropRecommendationResponse recommendCrops(CropRecommendationRequest req) {
         List<RecommendedCrop> recs = buildRecommendations(req);
         String advisory = buildAdvisoryNotes(req);
@@ -51,7 +51,7 @@ public class AiAdvisoryService {
         return response;
     }
 
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     public DemandForecastResponse forecastDemand(DemandForecastRequest req) {
         List<WeeklyForecast> forecasts = buildWeeklyForecasts(req);
         String trend = determineTrend(req.cropName());
@@ -64,7 +64,7 @@ public class AiAdvisoryService {
         return response;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public Page<AdvisoryLog> getHistory(Long farmerId, Pageable pageable) {
         return advisoryRepo.findByFarmerId(farmerId, pageable);
     }

@@ -6,11 +6,11 @@ import com.farmkart.framework.repository.config.FrameworkDataSourceConfig;
 import com.farmkart.framework.service.config.FrameworkServiceConfig;
 import com.farmkart.starter.common.events.FkKafkaConsumerConfiguration;
 import com.farmkart.starter.common.migration.ContextFlywayRunner;
-import com.farmkart.starter.common.migration.FlywayContextDescriptor;
+import com.farmkart.starter.common.migration.FlywayMigrationDefaults;
 import com.zaxxer.hikari.HikariDataSource;
 import jakarta.persistence.EntityManagerFactory;
+import org.flywaydb.core.Flyway;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
 import org.springframework.boot.orm.jpa.EntityManagerFactoryBuilder;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -32,9 +32,19 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Single Farm Kart application: farm-kart-app plus all merged domain modules
- * (farmer, buyer, logistics, warehouse, market-price, admin, product-catalog,
- * reporting, ai-advisory). Notification and agent remain separate services.
+ * Single Farm Kart application: farm-kart-app plus all merged domain modules.
+ *
+ * <p>Two databases, split by the kind of data:
+ * <ul>
+ *   <li><b>MySQL</b> (primary, spring.datasource) — configuration, application
+ *       and login data: users, refresh_tokens, notifications, sheet_uploads,
+ *       audit_logs, processed_domain_events, event_outbox.</li>
+ *   <li><b>Postgres</b> (spring.app-postgres-datasource) — business read/write
+ *       data: trade (vendors, products, orders, payments), farmer, buyer,
+ *       logistics, warehouse, market_price, product_catalog, reporting,
+ *       ai_advisory.</li>
+ * </ul>
+ * Notification and agent remain separate services with their own databases.
  */
 @Configuration
 @Import({CommonRestConfig.class, FrameworkDataSourceConfig.class, FrameworkServiceConfig.class,
@@ -52,31 +62,9 @@ import java.util.Map;
         "com.farmkart.reporting",
         "com.farmkart.ai_advisory"
 })
-// Domain repositories/entities on the primary MySQL datasource.
-// (com.farmkart.repository is registered by CommonRestConfig; the warehouse
-// Postgres side lives in com.farmkart.warehouse.app.* via WarehouseAppDataSourceConfig.)
-@EnableJpaRepositories(basePackages = {
-        "com.farmkart.farmer.repository",
-        "com.farmkart.buyer.repository",
-        "com.farmkart.logistics.repository",
-        "com.farmkart.warehouse.repository",
-        "com.farmkart.market_price.repository",
-        "com.farmkart.admin.repository",
-        "com.farmkart.product_catalog.repository",
-        "com.farmkart.reporting.repository",
-        "com.farmkart.ai_advisory.repository"
-})
-@EntityScan(basePackages = {
-        "com.farmkart.farmer.repository.entity",
-        "com.farmkart.buyer.repository.entity",
-        "com.farmkart.logistics.repository.entity",
-        "com.farmkart.warehouse.repository.entity",
-        "com.farmkart.market_price.repository.entity",
-        "com.farmkart.admin.repository.entity",
-        "com.farmkart.product_catalog.repository.entity",
-        "com.farmkart.reporting.repository.entity",
-        "com.farmkart.ai_advisory.repository.entity"
-})
+// MySQL side: com.farmkart.repository (auth/application) is registered by
+// CommonRestConfig on the default EMF/transaction manager; admin joins it here.
+@EnableJpaRepositories(basePackages = "com.farmkart.admin.repository")
 @EnableFarmKartFramework
 @EnableAsync
 public class FarmKartAppConfig {
@@ -109,36 +97,19 @@ public class FarmKartAppConfig {
      * Same back-off story as the datasource: with the framework and warehouse-app
      * EntityManagerFactory beans present, Boot does not create the default
      * "entityManagerFactory"/"transactionManager" pair, so the primary MySQL JPA
-     * unit for the merged domain modules is declared explicitly.
+     * unit is declared explicitly.
      */
     @Bean(name = "entityManagerFactory")
     @Primary
     @DependsOn("farmKartFlyway")
     public LocalContainerEntityManagerFactoryBean entityManagerFactory(EntityManagerFactoryBuilder builder) {
-        Map<String, Object> properties = new HashMap<>();
-        properties.put("hibernate.hbm2ddl.auto", "validate");
-        properties.put("hibernate.dialect", "org.hibernate.dialect.MySQLDialect");
-        // Boot's defaults, restated because this EMF is built manually.
-        properties.put("hibernate.implicit_naming_strategy",
-                "org.springframework.boot.orm.jpa.hibernate.SpringImplicitNamingStrategy");
-        properties.put("hibernate.physical_naming_strategy",
-                "org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy");
-
         return builder
                 .dataSource(dataSource())
                 .packages(
                         "com.farmkart.repository.entity",
-                        "com.farmkart.farmer.repository.entity",
-                        "com.farmkart.buyer.repository.entity",
-                        "com.farmkart.logistics.repository.entity",
-                        "com.farmkart.warehouse.repository.entity",
-                        "com.farmkart.market_price.repository.entity",
-                        "com.farmkart.admin.repository.entity",
-                        "com.farmkart.product_catalog.repository.entity",
-                        "com.farmkart.reporting.repository.entity",
-                        "com.farmkart.ai_advisory.repository.entity")
+                        "com.farmkart.admin.repository.entity")
                 .persistenceUnit("farm-kart")
-                .properties(properties)
+                .properties(jpaProperties("org.hibernate.dialect.MySQLDialect"))
                 .build();
     }
 
@@ -150,24 +121,104 @@ public class FarmKartAppConfig {
     }
 
     /**
-     * Per-context migrations against the single MySQL database (ADR-0005 Stage 1a):
-     * every context keeps its own Flyway history table, so schema evolution is
-     * independently owned. Environments migrated before the split are upgraded in
-     * place: the runner seeds each context's history from the legacy combined
-     * {@code flyway_schema_history} before migrating (nothing is re-applied).
+     * One Flyway run for the shared MySQL database, from the flat central
+     * location in the db-migration module. Environments migrated during the
+     * per-context split era are upgraded in place: the runner merges every
+     * flyway_schema_history_<context> table back into the combined history
+     * before migrating (nothing is re-applied).
      */
     @Bean(initMethod = "run")
     public ContextFlywayRunner farmKartFlyway(DataSource dataSource) {
-        return new ContextFlywayRunner(dataSource, List.of(
-                new FlywayContextDescriptor("core", "classpath:db/migration/mysql/farmkart_main/core"),
-                new FlywayContextDescriptor("farmer", "classpath:db/migration/mysql/farmkart_main/farmer"),
-                new FlywayContextDescriptor("buyer", "classpath:db/migration/mysql/farmkart_main/buyer"),
-                new FlywayContextDescriptor("logistics", "classpath:db/migration/mysql/farmkart_main/logistics"),
-                new FlywayContextDescriptor("warehouse", "classpath:db/migration/mysql/farmkart_warehouse/warehouse"),
-                new FlywayContextDescriptor("market_price", "classpath:db/migration/mysql/farmkart_main/market_price"),
-                new FlywayContextDescriptor("admin", "classpath:db/migration/mysql/farmkart_main/admin"),
-                new FlywayContextDescriptor("product_catalog", "classpath:db/migration/mysql/farmkart_main/product_catalog"),
-                new FlywayContextDescriptor("reporting", "classpath:db/migration/mysql/farmkart_main/reporting"),
-                new FlywayContextDescriptor("ai_advisory", "classpath:db/migration/mysql/farmkart_main/ai_advisory")));
+        return new ContextFlywayRunner(dataSource, "classpath:db/migration/mysql", List.of(
+                "flyway_schema_history_core",
+                "flyway_schema_history_farmer",
+                "flyway_schema_history_buyer",
+                "flyway_schema_history_logistics",
+                "flyway_schema_history_warehouse",
+                "flyway_schema_history_market_price",
+                "flyway_schema_history_admin",
+                "flyway_schema_history_product_catalog",
+                "flyway_schema_history_reporting",
+                "flyway_schema_history_ai_advisory"));
+    }
+
+    private static Map<String, Object> jpaProperties(String dialect) {
+        Map<String, Object> properties = new HashMap<>();
+        properties.put("hibernate.hbm2ddl.auto", "validate");
+        properties.put("hibernate.dialect", dialect);
+        // Boot's defaults, restated because these EMFs are built manually.
+        properties.put("hibernate.implicit_naming_strategy",
+                "org.springframework.boot.orm.jpa.hibernate.SpringImplicitNamingStrategy");
+        properties.put("hibernate.physical_naming_strategy",
+                "org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy");
+        return properties;
+    }
+
+    /**
+     * Postgres side: business read/write data. Its migrations live flat in the
+     * central db-migration module under db/migration/postgresql.
+     */
+    @Configuration
+    @EnableJpaRepositories(
+            basePackages = {
+                    "com.farmkart.trade.repository",
+                    "com.farmkart.farmer.repository",
+                    "com.farmkart.buyer.repository",
+                    "com.farmkart.logistics.repository",
+                    "com.farmkart.warehouse.repository",
+                    "com.farmkart.market_price.repository",
+                    "com.farmkart.product_catalog.repository",
+                    "com.farmkart.reporting.repository",
+                    "com.farmkart.ai_advisory.repository"},
+            entityManagerFactoryRef = "appPostgresEntityManagerFactory",
+            transactionManagerRef = "appPostgresTransactionManager")
+    public static class AppPostgresJpaConfig {
+
+        @Bean
+        @ConfigurationProperties("spring.app-postgres-datasource")
+        public DataSourceProperties appPostgresDataSourceProperties() {
+            return new DataSourceProperties();
+        }
+
+        @Bean(name = "appPostgresDataSource")
+        @ConfigurationProperties("spring.app-postgres-datasource.hikari")
+        public DataSource appPostgresDataSource() {
+            return appPostgresDataSourceProperties()
+                    .initializeDataSourceBuilder()
+                    .type(HikariDataSource.class)
+                    .build();
+        }
+
+        @Bean(initMethod = "migrate")
+        public Flyway appPostgresFlyway(@Qualifier("appPostgresDataSource") DataSource dataSource) {
+            return FlywayMigrationDefaults.load(dataSource, "classpath:db/migration/postgresql");
+        }
+
+        @Bean(name = "appPostgresEntityManagerFactory")
+        @DependsOn("appPostgresFlyway")
+        public LocalContainerEntityManagerFactoryBean appPostgresEntityManagerFactory(
+                EntityManagerFactoryBuilder builder) {
+            return builder
+                    .dataSource(appPostgresDataSource())
+                    .packages(
+                            "com.farmkart.trade.repository.entity",
+                            "com.farmkart.farmer.repository.entity",
+                            "com.farmkart.buyer.repository.entity",
+                            "com.farmkart.logistics.repository.entity",
+                            "com.farmkart.warehouse.repository.entity",
+                            "com.farmkart.market_price.repository.entity",
+                            "com.farmkart.product_catalog.repository.entity",
+                            "com.farmkart.reporting.repository.entity",
+                            "com.farmkart.ai_advisory.repository.entity")
+                    .persistenceUnit("farm-kart-business")
+                    .properties(jpaProperties("org.hibernate.dialect.PostgreSQLDialect"))
+                    .build();
+        }
+
+        @Bean(name = "appPostgresTransactionManager")
+        public PlatformTransactionManager appPostgresTransactionManager(
+                @Qualifier("appPostgresEntityManagerFactory") EntityManagerFactory entityManagerFactory) {
+            return new JpaTransactionManager(entityManagerFactory);
+        }
     }
 }

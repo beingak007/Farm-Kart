@@ -1,7 +1,7 @@
-package com.farmkart.repository.entity;
+package com.farmkart.trade.repository.entity;
 
 import com.farmkart.client.enums.PaymentRecordStatus;
-import com.farmkart.starter.common.persistence.FkAuditEntity;
+import com.farmkart.starter.common.persistence.FkAuditableEntity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -15,7 +15,7 @@ import java.util.Map;
 
 @Entity
 @Table(name = "payments")
-public class Payment extends FkAuditEntity {
+public class Payment extends FkAuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

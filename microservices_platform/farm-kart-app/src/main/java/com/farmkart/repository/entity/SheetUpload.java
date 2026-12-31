@@ -1,7 +1,7 @@
 package com.farmkart.repository.entity;
 
 import com.farmkart.client.enums.SheetUploadStatusEnum;
-import com.farmkart.starter.common.persistence.FkAuditEntity;
+import com.farmkart.starter.common.persistence.FkAuditableEntity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -9,7 +9,7 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "sheet_uploads")
-public class SheetUpload extends FkAuditEntity {
+public class SheetUpload extends FkAuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

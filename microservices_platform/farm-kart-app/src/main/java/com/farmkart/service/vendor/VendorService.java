@@ -3,8 +3,8 @@ package com.farmkart.service.vendor;
 import com.farmkart.starter.common.exception.BusinessException;
 import com.farmkart.client.dto.vendor.VendorOnboardRequest;
 import com.farmkart.client.dto.vendor.VendorResponse;
-import com.farmkart.repository.entity.Vendor;
-import com.farmkart.repository.VendorRepository;
+import com.farmkart.trade.repository.entity.Vendor;
+import com.farmkart.trade.repository.VendorRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,7 +17,7 @@ public class VendorService {
         this.vendorRepository = vendorRepository;
     }
 
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     public VendorResponse onboard(VendorOnboardRequest request) {
         vendorRepository.findByUserId(request.userId()).ifPresent(v -> {
             throw new BusinessException("Vendor profile already exists for this user");

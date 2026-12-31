@@ -6,8 +6,8 @@ import com.farmkart.contracts.events.FkBaseEvent;
 import com.farmkart.contracts.events.FkTopics;
 import com.farmkart.contracts.events.PaymentFailedEvent;
 import com.farmkart.contracts.events.PaymentSuccessEvent;
-import com.farmkart.repository.OrderRepository;
-import com.farmkart.repository.entity.Order;
+import com.farmkart.trade.repository.OrderRepository;
+import com.farmkart.trade.repository.entity.Order;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

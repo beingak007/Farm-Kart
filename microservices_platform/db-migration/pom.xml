@@ -10,7 +10,9 @@
     </parent>
     <artifactId>db-migration</artifactId>
     <name>db-migration</name>
-    <description>All Flyway migrations in one place: db/migration/mysql/{context} and
-        db/migration/postgresql/{context}. Resources-only; apps that run Flyway depend
-        on this module and keep their existing classpath locations.</description>
+    <description>Flyway migrations, flat per engine: db/migration/mysql (farmkart —
+        configuration, application and login data) and db/migration/postgresql
+        (farmkart_app — business read/write data). Resources-only. Services with
+        their own keyspace (notification, agent, framework, warehouse_app) keep
+        migrations in their own module resources instead.</description>
 </project>

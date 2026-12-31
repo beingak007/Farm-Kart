@@ -1,6 +1,6 @@
 package com.farmkart.market_price.repository.entity;
 
-import com.farmkart.starter.common.persistence.FkAuditEntity;
+import com.farmkart.starter.common.persistence.FkAuditableEntity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -16,7 +16,7 @@ import java.time.Instant;
 /** Audit log of one ingestion run: trigger, outcome and record counts. */
 @Entity
 @Table(name = "mandi_ingestion_runs")
-public class MandiIngestionRun extends FkAuditEntity {
+public class MandiIngestionRun extends FkAuditableEntity {
 
     public enum TriggerType { SCHEDULED, MANUAL }
 

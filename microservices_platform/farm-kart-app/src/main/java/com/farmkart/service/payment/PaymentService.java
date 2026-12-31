@@ -5,8 +5,8 @@ import com.farmkart.client.dto.payment.PaymentResponse;
 import com.farmkart.client.dto.payment.PaymentWebhookRequest;
 import com.farmkart.client.enums.PaymentGatewayStatusEnum;
 import com.farmkart.client.enums.PaymentRecordStatus;
-import com.farmkart.repository.PaymentRepository;
-import com.farmkart.repository.entity.Payment;
+import com.farmkart.trade.repository.PaymentRepository;
+import com.farmkart.trade.repository.entity.Payment;
 import com.farmkart.starter.common.constants.FkCurrencyConstants;
 import com.farmkart.starter.common.enums.FkCurrencyEnum;
 import com.farmkart.starter.common.events.DomainEventPublisher;
@@ -30,7 +30,7 @@ public class PaymentService {
         this.eventPublisher = eventPublisher;
     }
 
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     public PaymentResponse handleWebhook(PaymentWebhookRequest request) {
         Payment payment = paymentRepository.findByProviderPaymentId(request.providerPaymentId())
                 .orElseGet(() -> {

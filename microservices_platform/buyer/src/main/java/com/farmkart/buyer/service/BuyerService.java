@@ -26,7 +26,7 @@ public class BuyerService {
         this.eventPublisher = eventPublisher;
     }
 
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     public BuyerResponse onboard(BuyerOnboardRequest req) {
         if (buyerRepo.existsByUserId(req.userId())) {
             throw new BusinessException(409, "Buyer profile already exists for userId: " + req.userId());
@@ -50,13 +50,13 @@ public class BuyerService {
         return toResponse(buyer);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public BuyerResponse getByUserId(Long userId) {
         return toResponse(buyerRepo.findByUserId(userId)
                 .orElseThrow(() -> new BusinessException(404, "Buyer not found for userId: " + userId)));
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public BuyerResponse getById(Long buyerId) {
         return toResponse(buyerRepo.findById(buyerId)
                 .orElseThrow(() -> new BusinessException(404, "Buyer not found: " + buyerId)));

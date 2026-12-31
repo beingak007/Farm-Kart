@@ -1,6 +1,6 @@
 package com.farmkart.admin.repository.entity;
 
-import com.farmkart.starter.common.persistence.FkAuditEntity;
+import com.farmkart.starter.common.persistence.FkAuditableEntity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -12,7 +12,7 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "processed_domain_events")
-public class ProcessedDomainEvent extends FkAuditEntity {
+public class ProcessedDomainEvent extends FkAuditableEntity {
 
     @Id
     @Column(name = "event_id", length = 36, nullable = false)

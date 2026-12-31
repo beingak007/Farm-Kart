@@ -1,7 +1,7 @@
 package com.farmkart.buyer.repository.entity;
 
 import com.farmkart.buyer.enums.BuyerStatusEnum;
-import com.farmkart.starter.common.persistence.FkAuditEntity;
+import com.farmkart.starter.common.persistence.FkAuditableEntity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -10,7 +10,7 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "buyers")
-public class Buyer extends FkAuditEntity {
+public class Buyer extends FkAuditableEntity {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

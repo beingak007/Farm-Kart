@@ -32,7 +32,7 @@ public class ShipmentService {
         this.eventPublisher = eventPublisher;
     }
 
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     public ShipmentResponse createShipment(CreateShipmentRequest req) {
         Shipment s = new Shipment();
         s.setOrderId(req.orderId());
@@ -54,23 +54,23 @@ public class ShipmentService {
         return toResponse(s);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public ShipmentResponse track(String trackingNumber) {
         return toResponse(shipmentRepo.findByTrackingNumber(trackingNumber)
                 .orElseThrow(() -> new BusinessException(404, "Shipment not found: " + trackingNumber)));
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public List<ShipmentResponse> getByOrderId(Long orderId) {
         return shipmentRepo.findByOrderId(orderId).stream().map(this::toResponse).toList();
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public Page<ShipmentResponse> listByStatus(String status, Pageable pageable) {
         return shipmentRepo.findByStatus(status, pageable).map(this::toResponse);
     }
 
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     public ShipmentResponse updateStatus(Long shipmentId, String newStatus) {
         Shipment s = shipmentRepo.findById(shipmentId)
                 .orElseThrow(() -> new BusinessException(404, "Shipment not found: " + shipmentId));
