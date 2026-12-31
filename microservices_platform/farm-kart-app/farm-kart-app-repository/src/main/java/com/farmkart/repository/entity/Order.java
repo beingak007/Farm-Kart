@@ -2,6 +2,7 @@ package com.farmkart.repository.entity;
 
 import com.farmkart.client.enums.OrderPaymentStatus;
 import com.farmkart.client.enums.OrderStatus;
+import com.farmkart.starter.common.persistence.FkAuditEntity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -13,7 +14,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "orders")
-public class Order {
+public class Order extends FkAuditEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

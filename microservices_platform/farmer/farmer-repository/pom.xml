@@ -13,6 +13,10 @@
     <dependencies>
         <dependency>
             <groupId>com.farmkart</groupId>
+            <artifactId>starter-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.farmkart</groupId>
             <artifactId>farmer-client</artifactId>
         </dependency>
         <dependency>

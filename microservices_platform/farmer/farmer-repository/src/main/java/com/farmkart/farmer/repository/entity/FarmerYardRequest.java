@@ -1,6 +1,7 @@
 package com.farmkart.farmer.repository.entity;
 
 import com.farmkart.farmer.client.enums.YardRequestStatus;
+import com.farmkart.starter.common.persistence.FkAuditEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -22,7 +23,7 @@ import java.time.Instant;
  */
 @Entity
 @Table(name = "farmer_yard_requests")
-public class FarmerYardRequest {
+public class FarmerYardRequest extends FkAuditEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

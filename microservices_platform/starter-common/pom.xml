@@ -34,6 +34,13 @@
             <artifactId>flyway-core</artifactId>
             <optional>true</optional>
         </dependency>
+        <!-- JPA API only — for the shared FkAuditEntity base class; the actual JPA
+             provider comes from each repository module's own data-jpa starter -->
+        <dependency>
+            <groupId>jakarta.persistence</groupId>
+            <artifactId>jakarta.persistence-api</artifactId>
+            <optional>true</optional>
+        </dependency>
         <!-- Redis — optional; services activate by including this starter -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

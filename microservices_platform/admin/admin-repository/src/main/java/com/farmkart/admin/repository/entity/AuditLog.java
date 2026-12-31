@@ -1,6 +1,7 @@
 package com.farmkart.admin.repository.entity;
 
 import com.farmkart.admin.client.enums.AuditOutcomeEnum;
+import com.farmkart.starter.common.persistence.FkAuditEntity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -8,7 +9,7 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "audit_logs")
-public class AuditLog {
+public class AuditLog extends FkAuditEntity {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

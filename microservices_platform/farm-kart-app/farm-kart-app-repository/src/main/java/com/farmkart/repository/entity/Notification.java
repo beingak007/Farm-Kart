@@ -1,6 +1,7 @@
 package com.farmkart.repository.entity;
 
 import com.farmkart.client.enums.NotificationChannel;
+import com.farmkart.starter.common.persistence.FkAuditEntity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -12,7 +13,7 @@ import java.util.Map;
 
 @Entity
 @Table(name = "notifications")
-public class Notification {
+public class Notification extends FkAuditEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

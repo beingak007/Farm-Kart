@@ -1,6 +1,7 @@
 package com.farmkart.common.rest.security;
 
 import com.farmkart.starter.common.security.FkApiRoleRegistry;
+import com.farmkart.starter.common.security.FkCurrentUser;
 import com.farmkart.starter.common.security.FkJwtClaims;
 import com.farmkart.starter.common.security.FkJwtTokenService;
 import com.farmkart.starter.common.security.FkTokenRevocationService;
@@ -34,26 +35,32 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
-        String header = request.getHeader(HttpHeaders.AUTHORIZATION);
-        if (header != null && header.startsWith("Bearer ")) {
-            String token = header.substring(7);
-            try {
-                FkJwtClaims claims = jwtTokenService.parse(token);
-                if (revocationService.isRevoked(claims)) {
+        try {
+            String header = request.getHeader(HttpHeaders.AUTHORIZATION);
+            if (header != null && header.startsWith("Bearer ")) {
+                String token = header.substring(7);
+                try {
+                    FkJwtClaims claims = jwtTokenService.parse(token);
+                    if (revocationService.isRevoked(claims)) {
+                        SecurityContextHolder.clearContext();
+                        filterChain.doFilter(request, response);
+                        return;
+                    }
+                    FkUserPrincipal principal = new FkUserPrincipal(claims.userId(), claims.role());
+                    UsernamePasswordAuthenticationToken authentication =
+                            new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities());
+                    authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                    // Audit attribution for FkAuditEntity rows written during this request.
+                    FkCurrentUser.set(claims.userId(), null, null);
+                } catch (Exception ignored) {
                     SecurityContextHolder.clearContext();
-                    filterChain.doFilter(request, response);
-                    return;
                 }
-                FkUserPrincipal principal = new FkUserPrincipal(claims.userId(), claims.role());
-                UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities());
-                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                SecurityContextHolder.getContext().setAuthentication(authentication);
-            } catch (Exception ignored) {
-                SecurityContextHolder.clearContext();
             }
+            filterChain.doFilter(request, response);
+        } finally {
+            FkCurrentUser.clear();
         }
-        filterChain.doFilter(request, response);
     }
 
     @Override

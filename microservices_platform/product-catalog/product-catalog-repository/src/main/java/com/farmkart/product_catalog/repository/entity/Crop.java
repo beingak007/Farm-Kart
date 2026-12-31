@@ -1,5 +1,7 @@
 package com.farmkart.product_catalog.repository.entity;
 
+import com.farmkart.starter.common.persistence.FkAuditEntity;
+
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -9,7 +11,7 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "crops")
-public class Crop {
+public class Crop extends FkAuditEntity {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

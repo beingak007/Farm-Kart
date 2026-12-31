@@ -1,6 +1,7 @@
 package com.farmkart.framework.repository.entity;
 
 import com.farmkart.framework.client.enums.FkCardSlot;
+import com.farmkart.starter.common.persistence.FkAuditEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -15,7 +16,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "fk_view_fields")
-public class FrameworkViewField {
+public class FrameworkViewField extends FkAuditEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
