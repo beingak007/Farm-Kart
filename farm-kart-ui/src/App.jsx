@@ -7,7 +7,7 @@ import CatalogPage from './pages/CatalogPage';
 import ExploreFarmerPage from './pages/ExploreFarmerPage';
 import ExploreYardPage from './pages/ExploreYardPage';
 import FarmPage from './pages/FarmPage';
-import GuestHomePage from './pages/GuestHomePage';
+import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import OrdersPage, { OrderDetailPage } from './pages/OrdersPage';
 import PricesPage from './pages/PricesPage';
@@ -22,12 +22,12 @@ function PrivateRoute({ children }) {
 }
 
 /**
- * Guests land on the explore page; logged-in farmers on their farm,
- * everyone else on the catalog.
+ * Without login the storefront home shows; logged-in farmers land on their
+ * farm, everyone else on the catalog.
  */
 function Home() {
   const { auth, isAuthenticated } = useAuth();
-  if (!isAuthenticated) return <GuestHomePage />;
+  if (!isAuthenticated) return <HomePage />;
   return <Navigate to={isFarmSide(auth?.role) ? '/farm' : '/shop'} replace />;
 }
 

@@ -81,7 +81,7 @@ export default function WarehousesPage() {
         <label className="field">Latitude<input name="lat" type="number" step="any" min="-90" max="90" required /></label>
         <label className="field">Longitude<input name="lng" type="number" step="any" min="-180" max="180" required /></label>
         <label className="field">Search radius (km)<input name="radiusKm" type="number" min="1" defaultValue="100" required /></label>
-        {/* booking-only fields; guests browse details without them */}
+        {/* booking-only fields; details are browsable without them */}
         {isAuthenticated && (
           <>
             <label className="field">Farmer ID<input name="farmerId" type="number" min="1" defaultValue={farmerId} required /></label>

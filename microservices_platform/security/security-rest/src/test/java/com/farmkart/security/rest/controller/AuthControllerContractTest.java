@@ -43,7 +43,7 @@ class AuthControllerContractTest {
     @Test
     void loginReturnsTheTokenEnvelope() throws Exception {
         when(authService.login(any())).thenReturn(
-                new AuthTokenResponse("access-jwt", "refresh-token", 7L, UserRole.VENDOR, false));
+                new AuthTokenResponse("access-jwt", "refresh-token", 7L, UserRole.FARMER, false));
 
         mvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -53,7 +53,7 @@ class AuthControllerContractTest {
                 .andExpect(jsonPath("$.data.accessToken").value("access-jwt"))
                 .andExpect(jsonPath("$.data.refreshToken").value("refresh-token"))
                 .andExpect(jsonPath("$.data.userId").value(7))
-                .andExpect(jsonPath("$.data.role").value("VENDOR"))
+                .andExpect(jsonPath("$.data.role").value("FARMER"))
                 .andExpect(jsonPath("$.error").doesNotExist());
     }
 
@@ -94,7 +94,7 @@ class AuthControllerContractTest {
     @Test
     void registrationReturnsOtpPendingWithoutTokens() throws Exception {
         when(authService.register(any())).thenReturn(
-                new AuthTokenResponse(null, null, 42L, UserRole.VENDOR, true));
+                new AuthTokenResponse(null, null, 42L, UserRole.FARMER, true));
 
         mvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)

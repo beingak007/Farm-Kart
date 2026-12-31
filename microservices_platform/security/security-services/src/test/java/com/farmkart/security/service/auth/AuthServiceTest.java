@@ -102,6 +102,9 @@ class AuthServiceTest {
         assertThat(saved.getValue().getEmail()).isEqualTo("raj@example.com");
         assertThat(saved.getValue().getPasswordHash()).isEqualTo("$2a$hash");
 
+        // the chosen account type sticks; nobody is silently labelled a legacy role
+        assertThat(saved.getValue().getRole()).isEqualTo(UserRole.FARMER);
+
         verify(eventPublisher).publish(eq(FkTopics.USER_REGISTERED), anyString(), any(UserRegisteredEvent.class));
         verify(smsGateway).sendOtp("9876543210", "123456");
 
@@ -164,7 +167,7 @@ class AuthServiceTest {
     void verifyOtpRejectsInvalidCode() {
         when(otpService.verify("9876543210", "000000")).thenReturn(false);
 
-        assertThatThrownBy(() -> authService.verifyOtp(new VerifyOtpRequest("9876543210", "000000")))
+        assertThatThrownBy(() -> authService.verifyOtp(new VerifyOtpRequest("9876543210", "000000", null)))
                 .isInstanceOf(BusinessException.class);
         verifyNoInteractions(jwtUtil);
     }
@@ -184,10 +187,52 @@ class AuthServiceTest {
         when(jwtUtil.generateRefreshTokenValue()).thenReturn("raw-refresh-value");
         when(jwtUtil.refreshTokenExpiry()).thenReturn(Instant.now().plusSeconds(3600));
 
-        AuthTokenResponse response = authService.verifyOtp(new VerifyOtpRequest("9876543210", "123456"));
+        AuthTokenResponse response = authService.verifyOtp(
+                new VerifyOtpRequest("9876543210", "123456", UserRole.YARD_OWNER));
 
         assertThat(response.userId()).isEqualTo(42L);
         assertThat(response.accessToken()).isEqualTo("access-jwt");
+        // the caller picked an account type for the brand-new number
+        assertThat(response.role()).isEqualTo(UserRole.YARD_OWNER);
+    }
+
+    @Test
+    void verifyOtpNeverGrantsAdminRolesAndDefaultsNewUsersToBuyer() {
+        when(otpService.verify("9876543210", "123456")).thenReturn(true);
+        when(userRepository.findByMobile("9876543210")).thenReturn(Optional.empty());
+        when(userRepository.save(any(User.class))).thenAnswer(inv -> {
+            User u = inv.getArgument(0);
+            if (u.getId() == null) {
+                u.setId(42L);
+            }
+            return u;
+        });
+        when(jwtUtil.generateAccessToken(anyLong(), anyString())).thenReturn("access-jwt");
+        when(jwtUtil.generateRefreshTokenValue()).thenReturn("raw-refresh-value");
+        when(jwtUtil.refreshTokenExpiry()).thenReturn(Instant.now().plusSeconds(3600));
+
+        AuthTokenResponse response = authService.verifyOtp(
+                new VerifyOtpRequest("9876543210", "123456", UserRole.MASTER_ADMIN));
+
+        // privilege escalation via signup payload is impossible: falls back to BUYER
+        assertThat(response.role()).isEqualTo(UserRole.BUYER);
+    }
+
+    @Test
+    void verifyOtpKeepsTheSavedRoleOfAnExistingAccountWhateverTheRequestClaims() {
+        User existing = user(7L, "raj@example.com", "9876543210");
+        existing.setRole(UserRole.FARMER);
+        when(otpService.verify("9876543210", "123456")).thenReturn(true);
+        when(userRepository.findByMobile("9876543210")).thenReturn(Optional.of(existing));
+        when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(jwtUtil.generateAccessToken(anyLong(), anyString())).thenReturn("access-jwt");
+        when(jwtUtil.generateRefreshTokenValue()).thenReturn("raw-refresh-value");
+        when(jwtUtil.refreshTokenExpiry()).thenReturn(Instant.now().plusSeconds(3600));
+
+        AuthTokenResponse response = authService.verifyOtp(
+                new VerifyOtpRequest("9876543210", "123456", UserRole.WAREHOUSE_OWNER));
+
+        assertThat(response.role()).isEqualTo(UserRole.FARMER);
     }
 
     // ── password reset ──────────────────────────────────────────────────────
@@ -249,7 +294,7 @@ class AuthServiceTest {
     // ── helpers ─────────────────────────────────────────────────────────────
 
     private static RegisterRequest register(String email, String mobile) {
-        return new RegisterRequest("Raj Kumar", email, mobile, UserRole.VENDOR, "SecurePass123");
+        return new RegisterRequest("Raj Kumar", email, mobile, UserRole.FARMER, "SecurePass123");
     }
 
     private static User user(Long id, String email, String mobile) {
@@ -257,7 +302,7 @@ class AuthServiceTest {
         user.setId(id);
         user.setEmail(email);
         user.setMobile(mobile);
-        user.setRole(UserRole.VENDOR);
+        user.setRole(UserRole.BUYER);
         return user;
     }
 

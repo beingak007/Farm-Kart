@@ -2,6 +2,8 @@ package com.farmkart.client.enums;
 
 import com.farmkart.starter.common.enums.UserRoleEnum;
 
+import java.util.Set;
+
 /**
  * Farm Kart App user roles — aligned with {@link UserRoleEnum} platform registry.
  */
@@ -24,6 +26,18 @@ public enum UserRole {
     /** @deprecated Use {@link #MASTER_ADMIN} */
     @Deprecated
     ADMIN;
+
+    /** Roles a person may pick for themself when joining — register form, Google or mobile OTP. */
+    private static final Set<UserRole> SELF_SIGNUP = Set.of(BUYER, FARMER, YARD_OWNER, WAREHOUSE_OWNER);
+
+    /**
+     * The role a brand-new signup actually gets: the requested one when it is
+     * self-servable, otherwise BUYER. Admin and internal roles can never be
+     * requested from outside, whatever the request claims.
+     */
+    public static UserRole forSignup(UserRole requested) {
+        return requested != null && SELF_SIGNUP.contains(requested) ? requested : BUYER;
+    }
 
     public UserRoleEnum toFkRole() {
         return switch (this) {
