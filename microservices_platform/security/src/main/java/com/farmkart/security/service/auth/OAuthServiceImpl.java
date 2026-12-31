@@ -1,5 +1,6 @@
 package com.farmkart.security.service.auth;
 
+import com.farmkart.starter.common.aop.FkAudit;
 import com.farmkart.client.enums.AuthProvider;
 import com.farmkart.client.enums.UserRole;
 import com.farmkart.repository.UserRepository;
@@ -44,6 +45,7 @@ public class OAuthServiceImpl implements OAuthService {
     }
 
     @Transactional
+    @FkAudit(action = "OAUTH_LOGIN")
     public AuthTokenResponse login(OAuthLoginRequest request) {
         AuthProvider provider = parseProvider(request.provider());
         OAuthProfile profile = switch (provider) {

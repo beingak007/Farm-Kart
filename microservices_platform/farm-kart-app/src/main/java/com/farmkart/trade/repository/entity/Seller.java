@@ -1,6 +1,6 @@
 package com.farmkart.trade.repository.entity;
 
-import com.farmkart.client.enums.VendorStatus;
+import com.farmkart.client.enums.SellerStatus;
 import com.farmkart.starter.common.persistence.FkAuditableEntity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -9,8 +9,8 @@ import org.hibernate.annotations.UpdateTimestamp;
 import java.time.Instant;
 
 @Entity
-@Table(name = "vendors")
-public class Vendor extends FkAuditableEntity {
+@Table(name = "sellers")
+public class Seller extends FkAuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -37,7 +37,7 @@ public class Vendor extends FkAuditableEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private VendorStatus status = VendorStatus.PENDING;
+    private SellerStatus status = SellerStatus.PENDING;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -67,8 +67,8 @@ public class Vendor extends FkAuditableEntity {
     public void setIfsc(String ifsc) { this.ifsc = ifsc; }
     public String getKycDocumentUrl() { return kycDocumentUrl; }
     public void setKycDocumentUrl(String kycDocumentUrl) { this.kycDocumentUrl = kycDocumentUrl; }
-    public VendorStatus getStatus() { return status; }
-    public void setStatus(VendorStatus status) { this.status = status; }
+    public SellerStatus getStatus() { return status; }
+    public void setStatus(SellerStatus status) { this.status = status; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
 }

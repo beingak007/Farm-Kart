@@ -1,5 +1,5 @@
 package com.farmkart.client.enums;
 
-public enum VendorStatus {
+public enum SellerStatus {
     PENDING, APPROVED, REJECTED
 }

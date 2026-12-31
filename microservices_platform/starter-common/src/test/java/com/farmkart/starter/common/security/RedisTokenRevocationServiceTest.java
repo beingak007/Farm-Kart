@@ -35,7 +35,7 @@ class RedisTokenRevocationServiceTest {
     }
 
     private static FkJwtClaims claims(Instant iat) {
-        return new FkJwtClaims(7L, UserRoleEnum.CUSTOMER, "jti-1", iat, iat.plusSeconds(900));
+        return new FkJwtClaims(7L, UserRoleEnum.BUYER, "jti-1", iat, iat.plusSeconds(900));
     }
 
     @Test

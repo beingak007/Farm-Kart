@@ -35,7 +35,7 @@ public class YardPriceController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('YARD_OWNER', 'DISTRIBUTOR', 'MASTER_ADMIN')")
+    @PreAuthorize("hasAnyRole('YARD_OWNER', 'MASTER_ADMIN')")
     @Operation(summary = "Publish the yard's buying price for a material",
             description = "Republishing the same yard+material replaces the active price (history is kept).")
     public ApiResponse<YardPriceResponse> publish(@Valid @RequestBody YardPricePublishRequest request) {

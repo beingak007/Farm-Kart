@@ -1,5 +1,6 @@
 package com.farmkart.service.order;
 
+import com.farmkart.starter.common.aop.FkAudit;
 import com.farmkart.client.dto.order.CreateOrderRequest;
 import com.farmkart.client.dto.order.OrderResponse;
 import com.farmkart.client.enums.OrderStatus;
@@ -34,10 +35,11 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Transactional("appPostgresTransactionManager")
+    @FkAudit(action = "ORDER_PLACE")
     public OrderResponse createOrder(CreateOrderRequest request) {
         Order order = new Order();
         order.setBuyerId(request.buyerId());
-        order.setVendorId(request.vendorId());
+        order.setSellerId(request.sellerId());
         order.setShippingAddress(request.shippingAddress());
 
         BigDecimal total = BigDecimal.ZERO;
@@ -59,7 +61,7 @@ public class OrderServiceImpl implements OrderService {
 
         OrderCreatedEvent event = new OrderCreatedEvent(
                 new FkBaseEvent(FkTopics.ORDER_CREATED, FarmKartServiceConstants.SERVICE_ORIGIN),
-                order.getId(), order.getBuyerId(), order.getVendorId(),
+                order.getId(), order.getBuyerId(), order.getSellerId(),
                 order.getTotalAmount(), currency.getValue(), Instant.now());
         eventPublisher.publish(FkTopics.ORDER_CREATED, String.valueOf(order.getId()), event);
 
@@ -74,6 +76,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Transactional("appPostgresTransactionManager")
+    @FkAudit(action = "ORDER_CANCEL")
     public OrderResponse cancel(Long id) {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(404, "Order not found"));
@@ -99,7 +102,7 @@ public class OrderServiceImpl implements OrderService {
         return new OrderResponse(
                 order.getId(),
                 order.getBuyerId(),
-                order.getVendorId(),
+                order.getSellerId(),
                 order.getTotalAmount(),
                 order.getStatus(),
                 order.getPaymentStatus(),

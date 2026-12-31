@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Farmer → yard delivery requests (FARM-028). Farmer side (SELLER/VENDOR)
+ * Farmer → yard delivery requests (FARM-028). Farmer side
  * creates, cancels and completes; yard side (DISTRIBUTOR) works the pending
  * inbox and accepts/rejects. The farmer delivers only after acceptance.
  */
@@ -41,7 +41,7 @@ public class YardRequestController {
     // ── Farmer side ─────────────────────────────────────────────────────────
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('FARMER', 'SELLER', 'VENDOR', 'MASTER_ADMIN')")
+    @PreAuthorize("hasAnyRole('FARMER', 'MASTER_ADMIN')")
     @Operation(summary = "Offer material to a yard",
             description = "Creates a PENDING request: material, quantity, expected price, target yard.")
     public ApiResponse<YardRequestResponse> create(@Valid @RequestBody YardRequestCreateRequest request) {
@@ -50,21 +50,21 @@ public class YardRequestController {
     }
 
     @GetMapping("/mine")
-    @PreAuthorize("hasAnyRole('FARMER', 'SELLER', 'VENDOR', 'MASTER_ADMIN')")
+    @PreAuthorize("hasAnyRole('FARMER', 'MASTER_ADMIN')")
     @Operation(summary = "List the caller's yard requests, newest first")
     public ApiResponse<Page<YardRequestResponse>> mine(Pageable pageable) {
         return ApiResponse.ok(yardRequestService.myRequests(FkSecurityContext.currentUserId(), pageable));
     }
 
     @PatchMapping("/{requestId}/cancel")
-    @PreAuthorize("hasAnyRole('FARMER', 'SELLER', 'VENDOR', 'MASTER_ADMIN')")
+    @PreAuthorize("hasAnyRole('FARMER', 'MASTER_ADMIN')")
     @Operation(summary = "Withdraw a pending request")
     public ApiResponse<YardRequestResponse> cancel(@PathVariable Long requestId) {
         return ApiResponse.ok(yardRequestService.cancel(requestId, FkSecurityContext.currentUserId()));
     }
 
     @PatchMapping("/{requestId}/complete")
-    @PreAuthorize("hasAnyRole('FARMER', 'SELLER', 'VENDOR', 'MASTER_ADMIN')")
+    @PreAuthorize("hasAnyRole('FARMER', 'MASTER_ADMIN')")
     @Operation(summary = "Mark material delivered to the yard",
             description = "Allowed only once the yard has ACCEPTED the request.")
     public ApiResponse<YardRequestResponse> complete(@PathVariable Long requestId) {
@@ -74,14 +74,14 @@ public class YardRequestController {
     // ── Yard side ───────────────────────────────────────────────────────────
 
     @GetMapping("/pending")
-    @PreAuthorize("hasAnyRole('YARD_OWNER', 'DISTRIBUTOR', 'MASTER_ADMIN')")
+    @PreAuthorize("hasAnyRole('YARD_OWNER', 'MASTER_ADMIN')")
     @Operation(summary = "Yard inbox: pending offers, oldest first")
     public ApiResponse<Page<YardRequestResponse>> pending(Pageable pageable) {
         return ApiResponse.ok(yardRequestService.pending(pageable));
     }
 
     @GetMapping("/all")
-    @PreAuthorize("hasAnyRole('YARD_OWNER', 'DISTRIBUTOR', 'MASTER_ADMIN')")
+    @PreAuthorize("hasAnyRole('YARD_OWNER', 'MASTER_ADMIN')")
     @Operation(summary = "Everything farmers have published",
             description = "Newest first; optional ?status= filter (PENDING, ACCEPTED, REJECTED, CANCELLED, COMPLETED).")
     public ApiResponse<Page<YardRequestResponse>> all(
@@ -90,7 +90,7 @@ public class YardRequestController {
     }
 
     @PatchMapping("/{requestId}/accept")
-    @PreAuthorize("hasAnyRole('YARD_OWNER', 'DISTRIBUTOR', 'MASTER_ADMIN')")
+    @PreAuthorize("hasAnyRole('YARD_OWNER', 'MASTER_ADMIN')")
     @Operation(summary = "Accept the offer — the farmer may now bring the material")
     public ApiResponse<YardRequestResponse> accept(@PathVariable Long requestId,
                                                    @Valid @RequestBody(required = false) YardRequestDecisionRequest decision) {
@@ -98,7 +98,7 @@ public class YardRequestController {
     }
 
     @PatchMapping("/{requestId}/reject")
-    @PreAuthorize("hasAnyRole('YARD_OWNER', 'DISTRIBUTOR', 'MASTER_ADMIN')")
+    @PreAuthorize("hasAnyRole('YARD_OWNER', 'MASTER_ADMIN')")
     @Operation(summary = "Reject the offer")
     public ApiResponse<YardRequestResponse> reject(@PathVariable Long requestId,
                                                    @Valid @RequestBody(required = false) YardRequestDecisionRequest decision) {

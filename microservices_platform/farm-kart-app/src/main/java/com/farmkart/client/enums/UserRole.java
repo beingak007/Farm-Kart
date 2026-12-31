@@ -9,23 +9,14 @@ import java.util.Set;
  */
 public enum UserRole {
     MASTER_ADMIN,
-    VENDOR,
-    DISTRIBUTOR,
-    RESELLER,
     BUYER,
-    SELLER,
-    CUSTOMER,
 
     /** Grows produce and offers it to yards; the farm side of the marketplace. */
     FARMER,
     /** Runs a yard (mandi) that buys material from farmers and publishes buying prices. */
     YARD_OWNER,
     /** Owns or operates storage warehouses that farmers and yards book. */
-    WAREHOUSE_OWNER,
-
-    /** @deprecated Use {@link #MASTER_ADMIN} */
-    @Deprecated
-    ADMIN;
+    WAREHOUSE_OWNER;
 
     /** Roles a person may pick for themself when joining — register form, Google or mobile OTP. */
     private static final Set<UserRole> SELF_SIGNUP = Set.of(BUYER, FARMER, YARD_OWNER, WAREHOUSE_OWNER);
@@ -40,20 +31,10 @@ public enum UserRole {
     }
 
     public UserRoleEnum toFkRole() {
-        return switch (this) {
-            case MASTER_ADMIN, ADMIN -> UserRoleEnum.MASTER_ADMIN;
-            default -> UserRoleEnum.valueOf(name());
-        };
+        return UserRoleEnum.valueOf(name());
     }
 
     public static UserRole fromFkRole(UserRoleEnum role) {
-        if (role == null) {
-            return CUSTOMER;
-        }
-        return switch (role) {
-            case MASTER_ADMIN -> MASTER_ADMIN;
-            case ADMIN -> MASTER_ADMIN;
-            default -> UserRole.valueOf(role.name());
-        };
+        return role == null ? BUYER : UserRole.valueOf(role.name());
     }
 }

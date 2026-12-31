@@ -18,42 +18,31 @@ public final class FkApiRoleRegistry {
     private record Rule(Pattern pattern, Set<UserRoleEnum> roles) {}
 
     private static final List<Rule> RULES = List.of(
-            // FARMER included: the farm screen onboards farmers through the vendor profile
-            rule("/api/v1/vendors/", UserRoleEnum.FARMER, UserRoleEnum.VENDOR, UserRoleEnum.SELLER, UserRoleEnum.RESELLER),
-            rule("/api/v1/buyers/", UserRoleEnum.BUYER, UserRoleEnum.CUSTOMER),
-            rule("/api/v1/farmers/", UserRoleEnum.FARMER, UserRoleEnum.SELLER, UserRoleEnum.VENDOR),
+            // The seller profile is the farm side of the marketplace.
+            rule("/api/v1/sellers/", UserRoleEnum.FARMER),
+            rule("/api/v1/buyers/", UserRoleEnum.BUYER),
+            rule("/api/v1/farmers/", UserRoleEnum.FARMER),
             // Farmer offers (FARMER side) + yard decisions (YARD_OWNER side); the
             // controller's @PreAuthorize splits the two sides per endpoint.
-            // SELLER/VENDOR/DISTRIBUTOR stay as legacy aliases of the two sides.
-            rule("/api/v1/yard-requests", UserRoleEnum.FARMER, UserRoleEnum.YARD_OWNER,
-                    UserRoleEnum.SELLER, UserRoleEnum.VENDOR, UserRoleEnum.DISTRIBUTOR),
-            rule("/api/v1/orders/", UserRoleEnum.BUYER, UserRoleEnum.CUSTOMER, UserRoleEnum.VENDOR, UserRoleEnum.RESELLER),
-            rule("/api/v1/products/", UserRoleEnum.FARMER, UserRoleEnum.VENDOR, UserRoleEnum.SELLER, UserRoleEnum.RESELLER,
-                    UserRoleEnum.BUYER, UserRoleEnum.CUSTOMER, UserRoleEnum.DISTRIBUTOR),
-            rule("/api/v1/payments/", UserRoleEnum.BUYER, UserRoleEnum.CUSTOMER, UserRoleEnum.VENDOR),
-            rule("/api/v1/shipments/", UserRoleEnum.DISTRIBUTOR, UserRoleEnum.YARD_OWNER,
-                    UserRoleEnum.RESELLER, UserRoleEnum.VENDOR),
+            rule("/api/v1/yard-requests", UserRoleEnum.FARMER, UserRoleEnum.YARD_OWNER),
+            rule("/api/v1/orders/", UserRoleEnum.BUYER),
+            rule("/api/v1/products/", UserRoleEnum.FARMER, UserRoleEnum.BUYER),
+            rule("/api/v1/payments/", UserRoleEnum.BUYER),
+            rule("/api/v1/shipments/", UserRoleEnum.YARD_OWNER),
             // Warehouse details are visible to the warehouse owner AND both
             // marketplace sides: farmers planning deliveries, yards receiving them.
-            rule("/api/v1/warehouses/", UserRoleEnum.WAREHOUSE_OWNER, UserRoleEnum.FARMER, UserRoleEnum.YARD_OWNER,
-                    UserRoleEnum.DISTRIBUTOR, UserRoleEnum.VENDOR, UserRoleEnum.SELLER),
-            rule("/api/v1/catalog/", UserRoleEnum.FARMER, UserRoleEnum.VENDOR, UserRoleEnum.SELLER, UserRoleEnum.RESELLER,
-                    UserRoleEnum.DISTRIBUTOR, UserRoleEnum.BUYER, UserRoleEnum.CUSTOMER),
-            rule("/api/v1/market-prices/", UserRoleEnum.FARMER, UserRoleEnum.YARD_OWNER,
-                    UserRoleEnum.BUYER, UserRoleEnum.CUSTOMER, UserRoleEnum.VENDOR,
-                    UserRoleEnum.SELLER, UserRoleEnum.DISTRIBUTOR, UserRoleEnum.RESELLER),
+            rule("/api/v1/warehouses/", UserRoleEnum.WAREHOUSE_OWNER, UserRoleEnum.FARMER, UserRoleEnum.YARD_OWNER),
+            rule("/api/v1/catalog/", UserRoleEnum.FARMER, UserRoleEnum.BUYER),
+            rule("/api/v1/market-prices/", UserRoleEnum.FARMER, UserRoleEnum.YARD_OWNER, UserRoleEnum.BUYER),
             rule("/api/v1/notifications/", UserRoleEnum.FARMER, UserRoleEnum.YARD_OWNER, UserRoleEnum.WAREHOUSE_OWNER,
-                    UserRoleEnum.VENDOR, UserRoleEnum.DISTRIBUTOR, UserRoleEnum.RESELLER,
-                    UserRoleEnum.BUYER, UserRoleEnum.SELLER, UserRoleEnum.CUSTOMER),
+                    UserRoleEnum.BUYER),
             rule("/api/v1/admin/", UserRoleEnum.MASTER_ADMIN),
-            rule("/api/v1/reports/", UserRoleEnum.MASTER_ADMIN, UserRoleEnum.VENDOR, UserRoleEnum.DISTRIBUTOR),
-            rule("/api/v1/ai-advisory/", UserRoleEnum.FARMER, UserRoleEnum.SELLER, UserRoleEnum.VENDOR,
-                    UserRoleEnum.BUYER, UserRoleEnum.CUSTOMER),
+            rule("/api/v1/reports/", UserRoleEnum.MASTER_ADMIN),
+            rule("/api/v1/ai-advisory/", UserRoleEnum.FARMER, UserRoleEnum.BUYER),
             rule("/api/v1/agent/", UserRoleEnum.FARMER, UserRoleEnum.YARD_OWNER, UserRoleEnum.WAREHOUSE_OWNER,
-                    UserRoleEnum.VENDOR, UserRoleEnum.DISTRIBUTOR, UserRoleEnum.RESELLER,
-                    UserRoleEnum.BUYER, UserRoleEnum.SELLER, UserRoleEnum.CUSTOMER),
+                    UserRoleEnum.BUYER),
             rule("/api/v1/framework/", UserRoleEnum.MASTER_ADMIN),
-            rule("/api/v1/sheets/", UserRoleEnum.FARMER, UserRoleEnum.VENDOR, UserRoleEnum.SELLER)
+            rule("/api/v1/sheets/", UserRoleEnum.FARMER)
     );
 
     private static final Set<String> PUBLIC_PREFIXES = Set.of(

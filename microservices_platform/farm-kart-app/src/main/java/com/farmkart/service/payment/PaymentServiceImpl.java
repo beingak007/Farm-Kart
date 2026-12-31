@@ -1,5 +1,6 @@
 package com.farmkart.service.payment;
 
+import com.farmkart.starter.common.aop.FkAudit;
 import com.farmkart.client.constants.FarmKartServiceConstants;
 import com.farmkart.client.dto.payment.PaymentResponse;
 import com.farmkart.client.dto.payment.PaymentWebhookRequest;
@@ -31,6 +32,7 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Transactional("appPostgresTransactionManager")
+    @FkAudit(action = "PAYMENT_WEBHOOK")
     public PaymentResponse handleWebhook(PaymentWebhookRequest request) {
         Payment payment = paymentRepository.findByProviderPaymentId(request.providerPaymentId())
                 .orElseGet(() -> {

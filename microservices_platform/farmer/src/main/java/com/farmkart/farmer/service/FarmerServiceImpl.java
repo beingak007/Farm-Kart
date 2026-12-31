@@ -1,5 +1,6 @@
 package com.farmkart.farmer.service;
 
+import com.farmkart.starter.common.aop.FkAudit;
 import com.farmkart.farmer.constants.FarmerServiceConstants;
 import com.farmkart.farmer.client.dto.FarmerOnboardRequest;
 import com.farmkart.farmer.client.dto.FarmerResponse;
@@ -32,6 +33,7 @@ public class FarmerServiceImpl implements FarmerService {
     }
 
     @Transactional("appPostgresTransactionManager")
+    @FkAudit(action = "FARMER_ONBOARD")
     public FarmerResponse onboard(FarmerOnboardRequest req) {
         if (farmerRepo.existsByUserId(req.userId())) {
             throw new BusinessException(409, "Farmer profile already exists for userId: " + req.userId());
@@ -104,6 +106,7 @@ public class FarmerServiceImpl implements FarmerService {
     }
 
     @Transactional("appPostgresTransactionManager")
+    @FkAudit(action = "FARMER_VERIFY")
     public FarmerResponse verify(Long farmerId) {
         Farmer farmer = farmerRepo.findById(farmerId)
                 .orElseThrow(() -> new BusinessException(404, "Farmer not found: " + farmerId));
@@ -115,6 +118,7 @@ public class FarmerServiceImpl implements FarmerService {
     }
 
     @Transactional("appPostgresTransactionManager")
+    @FkAudit(action = "FARMER_SUSPEND")
     public FarmerResponse suspend(Long farmerId) {
         Farmer farmer = farmerRepo.findById(farmerId)
                 .orElseThrow(() -> new BusinessException(404, "Farmer not found: " + farmerId));

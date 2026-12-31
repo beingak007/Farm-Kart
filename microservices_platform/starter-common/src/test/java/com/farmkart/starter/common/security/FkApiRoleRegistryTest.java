@@ -36,8 +36,8 @@ class FkApiRoleRegistryTest {
     void orderPathsExcludeSellSideOnlyRoles() {
         Optional<Set<UserRoleEnum>> roles = FkApiRoleRegistry.allowedRoles("/api/v1/orders/1");
         assertThat(roles).isPresent();
-        assertThat(roles.get()).contains(UserRoleEnum.BUYER, UserRoleEnum.CUSTOMER);
-        assertThat(roles.get()).doesNotContain(UserRoleEnum.SELLER, UserRoleEnum.DISTRIBUTOR);
+        assertThat(roles.get()).contains(UserRoleEnum.BUYER);
+        assertThat(roles.get()).doesNotContain(UserRoleEnum.FARMER, UserRoleEnum.YARD_OWNER);
     }
 
     @Test
@@ -68,21 +68,20 @@ class FkApiRoleRegistryTest {
         assertThat(roles).isPresent();
         // the owner, the farm side and the yard side all see warehouses
         assertThat(roles.get()).contains(
-                UserRoleEnum.WAREHOUSE_OWNER, UserRoleEnum.FARMER, UserRoleEnum.YARD_OWNER,
-                UserRoleEnum.SELLER, UserRoleEnum.VENDOR, UserRoleEnum.DISTRIBUTOR);
+                UserRoleEnum.WAREHOUSE_OWNER, UserRoleEnum.FARMER, UserRoleEnum.YARD_OWNER);
     }
 
     @Test
-    void domainRolesWorkAlongsideTheirLegacyAliases() {
-        // FARMER stands next to SELLER/VENDOR on the farm side
+    void domainRolesCoverTheMarketplaceSides() {
+        // the farm side
         assertThat(FkApiRoleRegistry.allowedRoles("/api/v1/farmers/me").orElseThrow())
-                .contains(UserRoleEnum.FARMER, UserRoleEnum.SELLER, UserRoleEnum.VENDOR);
+                .contains(UserRoleEnum.FARMER);
         // yard requests carry both sides: FARMER offers, YARD_OWNER decides
         assertThat(FkApiRoleRegistry.allowedRoles("/api/v1/yard-requests").orElseThrow())
                 .contains(UserRoleEnum.FARMER, UserRoleEnum.YARD_OWNER);
-        // YARD_OWNER publishes yard buying prices like DISTRIBUTOR used to
+        // YARD_OWNER publishes yard buying prices
         assertThat(FkApiRoleRegistry.allowedRoles("/api/v1/market-prices/yard").orElseThrow())
-                .contains(UserRoleEnum.YARD_OWNER, UserRoleEnum.DISTRIBUTOR);
+                .contains(UserRoleEnum.YARD_OWNER);
         // pure buy-side paths stay closed to the new roles
         assertThat(FkApiRoleRegistry.allowedRoles("/api/v1/orders/1").orElseThrow())
                 .doesNotContain(UserRoleEnum.FARMER, UserRoleEnum.YARD_OWNER, UserRoleEnum.WAREHOUSE_OWNER);

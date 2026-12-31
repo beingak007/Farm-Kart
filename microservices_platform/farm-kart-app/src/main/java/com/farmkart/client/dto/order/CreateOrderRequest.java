@@ -11,7 +11,7 @@ import java.util.List;
 
 public record CreateOrderRequest(
         @NotNull Long buyerId,
-        @NotNull Long vendorId,
+        @NotNull Long sellerId,
         @NotBlank String shippingAddress,
         String currency,
         @NotEmpty @Valid List<CartItemRequest> cartItems

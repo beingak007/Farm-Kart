@@ -1,5 +1,6 @@
 package com.farmkart.market_price.service;
 
+import com.farmkart.starter.common.aop.FkAudit;
 import com.farmkart.contracts.events.FkBaseEvent;
 import com.farmkart.contracts.events.FkTopics;
 import com.farmkart.market_price.client.dto.MandiSyncRunResponse;
@@ -104,6 +105,7 @@ public class MandiPriceIngestionServiceImpl implements MandiPriceIngestionServic
     }
 
     /** REST entry point: controllers stay off repository types (ArchUnit layering). */
+    @FkAudit(action = "MANDI_MANUAL_SYNC")
     public MandiSyncRunResponse syncManually() {
         return syncNow(MandiIngestionRun.TriggerType.MANUAL);
     }

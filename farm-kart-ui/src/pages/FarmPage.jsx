@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { useCategories, useCreateProduct, useOnboardVendor, useVendor } from '../queries/farmkart';
+import { useCategories, useCreateProduct, useOnboardSeller, useSeller } from '../queries/farmkart';
 import { useStored } from '../queries/useStored';
 
 const values = (form) => Object.fromEntries(new FormData(form));
@@ -16,24 +16,24 @@ function Field({ label, as: Tag = 'input', ...props }) {
 
 export default function FarmPage() {
   const { auth } = useAuth();
-  const [vendorId, setVendorId] = useStored(`farmkart_vendor_${auth.userId}`, null);
+  const [sellerId, setSellerId] = useStored(`farmkart_seller_${auth.userId}`, null);
 
   return (
     <main className="shop-main">
       <h1>My farm</h1>
-      {vendorId
-        ? <Farm vendorId={vendorId} onForget={() => setVendorId(null)} />
-        : <Onboarding userId={auth.userId} onDone={setVendorId} />}
+      {sellerId
+        ? <Farm sellerId={sellerId} onForget={() => setSellerId(null)} />
+        : <Onboarding userId={auth.userId} onDone={setSellerId} />}
     </main>
   );
 }
 
 function Onboarding({ userId, onDone }) {
-  const onboard = useOnboardVendor();
+  const onboard = useOnboardSeller();
 
   const submit = (e) => {
     e.preventDefault();
-    onboard.mutate({ ...values(e.target), userId }, { onSuccess: (vendor) => onDone(vendor.id) });
+    onboard.mutate({ ...values(e.target), userId }, { onSuccess: (seller) => onDone(seller.id) });
   };
 
   return (
@@ -61,8 +61,8 @@ function Onboarding({ userId, onDone }) {
   );
 }
 
-function Farm({ vendorId, onForget }) {
-  const vendor = useVendor(vendorId);
+function Farm({ sellerId, onForget }) {
+  const seller = useSeller(sellerId);
   const categories = useCategories();
   const create = useCreateProduct();
 
@@ -73,7 +73,7 @@ function Farm({ vendorId, onForget }) {
     create.mutate(
       {
         ...data,
-        vendorId,
+        sellerId,
         categoryId: Number(data.categoryId),
         price: Number(data.price),
         stockQuantity: Number(data.stockQuantity),
@@ -89,9 +89,9 @@ function Farm({ vendorId, onForget }) {
   return (
     <>
       <section className="panel">
-        <h2>{vendor.data?.farmName ?? `Farm #${vendorId}`}</h2>
-        {vendor.data && <p>Farm #{vendorId} · Approval: <strong>{vendor.data.status}</strong></p>}
-        {vendor.isError && <p className="muted">Could not load farm details: {vendor.error.message}</p>}
+        <h2>{seller.data?.farmName ?? `Farm #${sellerId}`}</h2>
+        {seller.data && <p>Farm #{sellerId} · Approval: <strong>{seller.data.status}</strong></p>}
+        {seller.isError && <p className="muted">Could not load farm details: {seller.error.message}</p>}
         <button type="button" className="btn-ghost" onClick={onForget}>Use a different farm</button>
       </section>
 

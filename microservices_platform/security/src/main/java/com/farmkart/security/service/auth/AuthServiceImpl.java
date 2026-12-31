@@ -1,5 +1,6 @@
 package com.farmkart.security.service.auth;
 
+import com.farmkart.starter.common.aop.FkAudit;
 import com.farmkart.client.enums.AuthProvider;
 import com.farmkart.client.enums.UserRole;
 import com.farmkart.contracts.events.FkBaseEvent;
@@ -75,6 +76,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Transactional
+    @FkAudit(action = "USER_REGISTER")
     public AuthTokenResponse register(RegisterRequest request) {
         if (userRepository.existsByEmail(request.email())) {
             throw new BusinessException("Email already registered");
@@ -119,6 +121,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Transactional
+    @FkAudit(action = "OTP_LOGIN")
     public AuthTokenResponse verifyOtp(VerifyOtpRequest request) {
         if (!otpService.verify(request.mobile(), request.otp())) {
             throw new BusinessException("Invalid or expired OTP");
@@ -145,6 +148,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Transactional
+    @FkAudit(action = "USER_LOGIN")
     public AuthTokenResponse login(LoginRequest request) {
         User user = findByUsername(request.username())
                 .orElseThrow(() -> new BusinessException(401, "Invalid username or password"));
@@ -172,6 +176,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Transactional
+    @FkAudit(action = "PASSWORD_RESET")
     public MessageResponse resetPassword(ResetPasswordRequest request) {
         User user = findByUsername(request.username())
                 .orElseThrow(() -> new BusinessException("Invalid reset request"));
@@ -212,6 +217,7 @@ public class AuthServiceImpl implements AuthService {
      * @param allDevices also revoke every other access token of the user and delete all refresh tokens
      */
     @Transactional
+    @FkAudit(action = "USER_LOGOUT")
     public MessageResponse logout(String accessToken, boolean allDevices) {
         if (accessToken != null && !accessToken.isBlank()) {
             try {

@@ -28,7 +28,7 @@ public class ProductServiceImpl implements ProductService {
     @Transactional("appPostgresTransactionManager")
     public ProductResponse create(CreateProductRequest request) {
         Product product = new Product();
-        product.setVendorId(request.vendorId());
+        product.setSellerId(request.sellerId());
         product.setCategoryId(request.categoryId());
         product.setTitle(request.title());
         product.setDescription(request.description());
@@ -86,7 +86,7 @@ public class ProductServiceImpl implements ProductService {
     private ProductResponse toResponse(Product product) {
         return new ProductResponse(
                 product.getId(),
-                product.getVendorId(),
+                product.getSellerId(),
                 product.getCategoryId(),
                 product.getTitle(),
                 product.getDescription(),

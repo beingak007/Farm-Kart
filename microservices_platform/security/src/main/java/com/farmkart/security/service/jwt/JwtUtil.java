@@ -42,7 +42,7 @@ public class JwtUtil {
                 // fall through
             }
         }
-        return UserRoleEnum.CUSTOMER;
+        return UserRoleEnum.BUYER;
     }
 
     public String generateRefreshTokenValue() {

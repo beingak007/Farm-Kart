@@ -17,16 +17,16 @@ export default function CartPage() {
   const products = useProductsById(cart.items.map((i) => i.productId));
 
   const lines = cart.items.map((item, n) => ({ ...item, query: products[n], product: products[n].data }));
-  // The backend takes one vendor per order.
-  const byVendor = Object.entries(Object.groupBy?.(lines, (l) => l.vendorId) ?? lines.reduce(
-    (groups, l) => ({ ...groups, [l.vendorId]: [...(groups[l.vendorId] ?? []), l] }), {}));
+  // The backend takes one seller per order.
+  const bySeller = Object.entries(Object.groupBy?.(lines, (l) => l.sellerId) ?? lines.reduce(
+    (groups, l) => ({ ...groups, [l.sellerId]: [...(groups[l.sellerId] ?? []), l] }), {}));
 
-  const placeOrder = (vendorId, group) => {
+  const placeOrder = (sellerId, group) => {
     if (!isAuthenticated) return navigate('/login');
     return createOrder.mutate(
       {
         buyerId: auth.userId,
-        vendorId: Number(vendorId),
+        sellerId: Number(sellerId),
         shippingAddress: address.trim(),
         currency: 'INR',
         cartItems: group.map((l) => ({ productId: l.productId, quantity: l.quantity, unitPrice: l.product.price })),
@@ -59,12 +59,12 @@ export default function CartPage() {
       </label>
       {createOrder.isError && <div className="error-banner" role="alert">{createOrder.error.message}</div>}
 
-      {byVendor.map(([vendorId, group]) => {
+      {bySeller.map(([sellerId, group]) => {
         const ready = group.every((l) => l.product);
         const total = group.reduce((sum, l) => sum + l.quantity * Number(l.product?.price ?? 0), 0);
         return (
-          <section key={vendorId} className="panel">
-            <h2>Farm #{vendorId}</h2>
+          <section key={sellerId} className="panel">
+            <h2>Farm #{sellerId}</h2>
             {group.map((l) => (
               <div key={l.productId} className="line">
                 <span>
@@ -81,7 +81,7 @@ export default function CartPage() {
                 type="button"
                 className="btn-primary"
                 disabled={isAuthenticated && (!ready || !address.trim() || createOrder.isPending)}
-                onClick={() => placeOrder(vendorId, group)}
+                onClick={() => placeOrder(sellerId, group)}
               >
                 {!isAuthenticated ? 'Login to order' : createOrder.isPending ? 'Placing…' : 'Place order'}
               </button>

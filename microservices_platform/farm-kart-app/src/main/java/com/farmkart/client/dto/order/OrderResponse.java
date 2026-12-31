@@ -10,7 +10,7 @@ import java.util.List;
 public record OrderResponse(
         Long id,
         Long buyerId,
-        Long vendorId,
+        Long sellerId,
         BigDecimal totalAmount,
         OrderStatus status,
         OrderPaymentStatus paymentStatus,
