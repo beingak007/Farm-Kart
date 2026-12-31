@@ -1,5 +1,6 @@
 package com.farmkart.market_price.service;
 
+import com.farmkart.starter.common.aop.FkAudit;
 import com.farmkart.market_price.client.dto.YardPricePublishRequest;
 import com.farmkart.market_price.client.dto.YardPriceResponse;
 import com.farmkart.market_price.repository.YardPriceRepository;
@@ -27,6 +28,7 @@ public class YardPriceServiceImpl implements YardPriceService {
     }
 
     @Transactional("appPostgresTransactionManager")
+    @FkAudit(action = "YARD_PRICE_PUBLISH")
     public YardPriceResponse publish(Long publisherUserId, YardPricePublishRequest request) {
         if (publisherUserId == null) {
             throw new BusinessException(401, "Not authenticated");

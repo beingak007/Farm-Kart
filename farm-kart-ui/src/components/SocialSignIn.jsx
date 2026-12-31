@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { GoogleLogin } from '@react-oauth/google';
-import { oauthLogin } from '../api/client';
+import { useOauthLogin } from '../queries/auth';
 import { signInWithMicrosoft, msalConfigured } from '../auth/msal';
 
 function GoogleIcon() {
@@ -35,32 +35,37 @@ export default function SocialSignIn({
   role, dividerLabel = 'Or login with',
 }) {
   const googleWrapRef = useRef(null);
+  const oauthMutation = useOauthLogin();
 
-  const handleGoogleSuccess = async ({ credential }) => {
+  const loginWithProvider = (provider, tokens) =>
+    oauthMutation.mutate(
+      { provider, tokens, role },
+      {
+        onSuccess,
+        onError: (err) => onError(err.message),
+        onSettled: () => onLoading(false),
+      }
+    );
+
+  const handleGoogleSuccess = ({ credential }) => {
     onLoading(true);
     onError('');
-    try {
-      const data = await oauthLogin('GOOGLE', { idToken: credential }, role);
-      onSuccess(data);
-    } catch (err) {
-      onError(err.message);
-    } finally {
-      onLoading(false);
-    }
+    loginWithProvider('GOOGLE', { idToken: credential });
   };
 
   const handleMicrosoft = async () => {
     onLoading(true);
     onError('');
+    let accessToken;
     try {
-      const accessToken = await signInWithMicrosoft();
-      const data = await oauthLogin('MICROSOFT', { accessToken }, role);
-      onSuccess(data);
+      // The MSAL popup is not an API call; only the token exchange is a mutation.
+      accessToken = await signInWithMicrosoft();
     } catch (err) {
       onError(err.message);
-    } finally {
       onLoading(false);
+      return;
     }
+    loginWithProvider('MICROSOFT', { accessToken });
   };
 
   const triggerGoogle = () => {

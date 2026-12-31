@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { login, forgotPassword, resetPassword, register } from '../api/client';
+import { useLogin, useForgotPassword, useResetPassword, useRegister } from '../queries/auth';
 import {
   loadRememberedUsername,
   loadRememberEnabled,
@@ -162,8 +162,9 @@ export function RegisterForm({ loading, onLoading, onSuccess, onError, onBack, r
   const [mobile, setMobile] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const registerMutation = useRegister();
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     if (password !== confirm) {
       onError('Passwords do not match');
@@ -171,14 +172,14 @@ export function RegisterForm({ loading, onLoading, onSuccess, onError, onBack, r
     }
     onLoading(true);
     onError('');
-    try {
-      const data = await register({ name: name.trim(), email: email.trim(), mobile, role, password });
-      onSuccess(data);
-    } catch (err) {
-      onError(err.message);
-    } finally {
-      onLoading(false);
-    }
+    registerMutation.mutate(
+      { name: name.trim(), email: email.trim(), mobile, role, password },
+      {
+        onSuccess,
+        onError: (err) => onError(err.message),
+        onSettled: () => onLoading(false),
+      }
+    );
   };
 
   return (
@@ -257,40 +258,44 @@ export default function AccountLoginForm({
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+  const loginMutation = useLogin();
+  const forgotMutation = useForgotPassword();
+  const resetMutation = useResetPassword();
 
-  const handleLogin = async (e) => {
+  const handleLogin = (e) => {
     e.preventDefault();
     onLoading(true);
     onError('');
     setSuccessMsg('');
-    try {
-      const data = await login(username.trim(), password);
-      saveRememberUsername(username.trim(), remember);
-      onSuccess(data);
-    } catch (err) {
-      onError(err.message);
-    } finally {
-      onLoading(false);
-    }
+    loginMutation.mutate(
+      { username: username.trim(), password },
+      {
+        onSuccess: (data) => {
+          saveRememberUsername(username.trim(), remember);
+          onSuccess(data);
+        },
+        onError: (err) => onError(err.message),
+        onSettled: () => onLoading(false),
+      }
+    );
   };
 
-  const handleForgotSubmit = async (e) => {
+  const handleForgotSubmit = (e) => {
     e.preventDefault();
     onLoading(true);
     onError('');
     setSuccessMsg('');
-    try {
-      const result = await forgotPassword(username.trim());
-      setResetSent(true);
-      setSuccessMsg(result.message || 'Reset code sent if account exists.');
-    } catch (err) {
-      onError(err.message);
-    } finally {
-      onLoading(false);
-    }
+    forgotMutation.mutate(username.trim(), {
+      onSuccess: (result) => {
+        setResetSent(true);
+        setSuccessMsg(result.message || 'Reset code sent if account exists.');
+      },
+      onError: (err) => onError(err.message),
+      onSettled: () => onLoading(false),
+    });
   };
 
-  const handleResetSubmit = async (e) => {
+  const handleResetSubmit = (e) => {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
       onError('Passwords do not match');
@@ -299,15 +304,17 @@ export default function AccountLoginForm({
     onLoading(true);
     onError('');
     setSuccessMsg('');
-    try {
-      const result = await resetPassword(username.trim(), otp, newPassword);
-      setSuccessMsg(result.message || 'Password updated.');
-      setTimeout(() => onBack('password'), 1200);
-    } catch (err) {
-      onError(err.message);
-    } finally {
-      onLoading(false);
-    }
+    resetMutation.mutate(
+      { username: username.trim(), otp, newPassword },
+      {
+        onSuccess: (result) => {
+          setSuccessMsg(result.message || 'Password updated.');
+          setTimeout(() => onBack('password'), 1200);
+        },
+        onError: (err) => onError(err.message),
+        onSettled: () => onLoading(false),
+      }
+    );
   };
 
   if (mode === 'forgot') {

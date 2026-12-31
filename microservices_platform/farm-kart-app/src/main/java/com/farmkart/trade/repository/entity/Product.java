@@ -22,8 +22,8 @@ public class Product extends FkAuditableEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "vendor_id", nullable = false)
-    private Long vendorId;
+    @Column(name = "seller_id", nullable = false)
+    private Long sellerId;
 
     @Column(name = "category_id", nullable = false)
     private Long categoryId;
@@ -75,8 +75,8 @@ public class Product extends FkAuditableEntity {
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
-    public Long getVendorId() { return vendorId; }
-    public void setVendorId(Long vendorId) { this.vendorId = vendorId; }
+    public Long getSellerId() { return sellerId; }
+    public void setSellerId(Long sellerId) { this.sellerId = sellerId; }
     public Long getCategoryId() { return categoryId; }
     public void setCategoryId(Long categoryId) { this.categoryId = categoryId; }
     public String getTitle() { return title; }

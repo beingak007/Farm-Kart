@@ -233,7 +233,7 @@ export default function UploadSheetPage() {
           <>
             <div className="media-controls">
               <div className="form-group">
-                <label htmlFor="contextId">Product / Vendor ID</label>
+                <label htmlFor="contextId">Product / Seller ID</label>
                 <input
                   id="contextId"
                   type="text"

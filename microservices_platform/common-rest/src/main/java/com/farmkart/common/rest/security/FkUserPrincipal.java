@@ -16,7 +16,7 @@ public class FkUserPrincipal implements UserDetails, FkSecurityPrincipal {
 
     public FkUserPrincipal(Long userId, UserRoleEnum role) {
         this.userId = userId;
-        this.role = role != null ? role : UserRoleEnum.CUSTOMER;
+        this.role = role != null ? role : UserRoleEnum.BUYER;
     }
 
     public Long getUserId() {

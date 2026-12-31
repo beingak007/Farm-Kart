@@ -7,7 +7,7 @@ public record OrderCreatedEvent(
         FkBaseEvent base,
         Long orderId,
         Long buyerId,
-        Long vendorId,
+        Long sellerId,
         BigDecimal totalAmount,
         String currency,
         Instant orderedAt

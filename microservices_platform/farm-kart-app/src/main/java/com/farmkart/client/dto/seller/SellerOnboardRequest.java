@@ -1,10 +1,10 @@
-package com.farmkart.client.dto.vendor;
+package com.farmkart.client.dto.seller;
 
-import com.farmkart.client.enums.VendorStatus;
+import com.farmkart.client.enums.SellerStatus;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
-public record VendorOnboardRequest(
+public record SellerOnboardRequest(
         @NotNull Long userId,
         @NotBlank String farmName,
         String address,

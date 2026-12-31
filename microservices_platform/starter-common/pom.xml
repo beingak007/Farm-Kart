@@ -47,6 +47,11 @@
             <artifactId>spring-boot-starter-data-redis</artifactId>
             <optional>true</optional>
         </dependency>
+        <!-- AOP — service observability and @FkAudit aspects (com.farmkart.starter.common.aop) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aop</artifactId>
+        </dependency>
         <!-- Kafka — optional; services include spring-kafka directly -->
         <dependency>
             <groupId>org.springframework.kafka</groupId>

@@ -1,5 +1,6 @@
 package com.farmkart.warehouse.service;
 
+import com.farmkart.starter.common.aop.FkAudit;
 import com.farmkart.starter.common.constants.FkCurrencyConstants;
 import com.farmkart.starter.common.events.DomainEventPublisher;
 import com.farmkart.contracts.events.FkBaseEvent;
@@ -70,6 +71,7 @@ public class WarehouseServiceImpl implements WarehouseService {
      * Uber-style smart book: nearest available warehouse within 100 km, auto-confirm + notify.
      */
     @Transactional("appPostgresTransactionManager")
+    @FkAudit(action = "WAREHOUSE_SMART_BOOK")
     public SmartBookWarehouseResponse smartBook(SmartBookWarehouseRequest req) {
         double radius = req.radiusKm() != null ? req.radiusKm() : WarehouseServiceConstants.DEFAULT_MATCH_RADIUS_KM;
         String currency = req.currency() != null ? req.currency() : FkCurrencyConstants.DEFAULT_CODE;
@@ -115,6 +117,7 @@ public class WarehouseServiceImpl implements WarehouseService {
     }
 
     @Transactional("appPostgresTransactionManager")
+    @FkAudit(action = "WAREHOUSE_BOOK")
     public Long book(BookWarehouseRequest req) {
         Warehouse w = warehouseRepo.findById(req.warehouseId())
                 .orElseThrow(() -> new BusinessException(404, "Warehouse not found: " + req.warehouseId()));

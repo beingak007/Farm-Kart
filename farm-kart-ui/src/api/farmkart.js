@@ -35,8 +35,8 @@ export const listCategories = (token, signal) => call('/catalog/categories', tok
 export const createOrder = (body, token) => call('/orders', token, { method: 'POST', body });
 export const getOrder = (id, token, signal) => call(`/orders/${id}`, token, { signal });
 export const cancelOrder = (id, token) => call(`/orders/${id}/cancel`, token, { method: 'PUT' });
-export const onboardVendor = (body, token) => call('/vendors', token, { method: 'POST', body });
-export const getVendor = (id, token, signal) => call(`/vendors/${id}`, token, { signal });
+export const onboardSeller = (body, token) => call('/sellers', token, { method: 'POST', body });
+export const getSeller = (id, token, signal) => call(`/sellers/${id}`, token, { signal });
 
 // ── Warehouses (farmer storage rental) ──────────────────────────────────────
 const qs = (filters) => {

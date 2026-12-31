@@ -40,7 +40,7 @@ import java.util.Map;
  *       and login data: users, refresh_tokens, notifications, sheet_uploads,
  *       audit_logs, processed_domain_events, event_outbox.</li>
  *   <li><b>Postgres</b> (spring.app-postgres-datasource) — business read/write
- *       data: trade (vendors, products, orders, payments), farmer, buyer,
+ *       data: trade (sellers, products, orders, payments), farmer, buyer,
  *       logistics, warehouse, market_price, product_catalog, reporting,
  *       ai_advisory.</li>
  * </ul>

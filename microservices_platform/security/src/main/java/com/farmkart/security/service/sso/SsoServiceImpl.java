@@ -1,5 +1,6 @@
 package com.farmkart.security.service.sso;
 
+import com.farmkart.starter.common.aop.FkAudit;
 import com.farmkart.security.client.dto.AuthTokenResponse;
 import com.farmkart.security.client.dto.SsoLoginRequest;
 import com.farmkart.security.client.dto.SsoProviderResponse;
@@ -46,6 +47,7 @@ public class SsoServiceImpl implements SsoService {
     }
 
     /** Stub: always 501 until a real identity-provider integration is wired in. */
+    @FkAudit(action = "SSO_LOGIN")
     public AuthTokenResponse login(SsoLoginRequest request) {
         String provider = request.provider() == null
                 ? "" : request.provider().trim().toUpperCase(Locale.ROOT);

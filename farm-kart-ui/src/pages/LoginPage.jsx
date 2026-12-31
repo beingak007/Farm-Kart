@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import gsap from 'gsap';
-import { sendOtp, verifyOtp } from '../api/client';
+import { useSendOtp, useVerifyOtp } from '../queries/auth';
 import { useAuth } from '../context/AuthContext';
 import SocialSignIn from '../components/SocialSignIn';
 import AccountLoginForm, { OtpInput, RegisterForm, RolePicker } from '../components/AccountLoginForm';
@@ -101,35 +101,41 @@ export default function LoginPage() {
       .fromTo(panel, { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.32, ease: 'power2.out' });
   };
 
-  const handleSendOtp = async (e) => {
+  const sendOtpMutation = useSendOtp();
+  const verifyOtpMutation = useVerifyOtp();
+
+  const handleSendOtp = (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
-    try {
-      await sendOtp(mobile);
-      setOtpSent(true);
-      setOtp('');
-    } catch (err) {
-      setError(err.message);
-      shakeCard();
-    } finally {
-      setLoading(false);
-    }
+    sendOtpMutation.mutate(mobile, {
+      onSuccess: () => {
+        setOtpSent(true);
+        setOtp('');
+      },
+      onError: (err) => {
+        setError(err.message);
+        shakeCard();
+      },
+      onSettled: () => setLoading(false),
+    });
   };
 
-  const handleVerifyOtp = async (e) => {
+  const handleVerifyOtp = (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
-    try {
-      const data = await verifyOtp(mobile, otp, role);
-      completeLogin(data);
-    } catch (err) {
-      setError(err.message);
-      shakeCard();
-    } finally {
-      setLoading(false);
-    }
+    verifyOtpMutation.mutate(
+      { mobile, otp, role },
+      {
+        onSuccess: completeLogin,
+        onError: (err) => {
+          setError(err.message);
+          shakeCard();
+        },
+        onSettled: () => setLoading(false),
+      }
+    );
   };
 
   const onFormError = (msg) => {

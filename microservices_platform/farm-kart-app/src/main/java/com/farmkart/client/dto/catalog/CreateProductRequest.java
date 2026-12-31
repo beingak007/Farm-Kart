@@ -9,7 +9,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 public record CreateProductRequest(
-        @NotNull Long vendorId,
+        @NotNull Long sellerId,
         @NotNull Long categoryId,
         @NotBlank String title,
         String description,

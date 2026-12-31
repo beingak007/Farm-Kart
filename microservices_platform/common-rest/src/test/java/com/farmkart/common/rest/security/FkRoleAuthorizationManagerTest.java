@@ -39,12 +39,12 @@ class FkRoleAuthorizationManagerTest {
 
     @Test
     void allowsRoleListedForThePath() {
-        assertThat(decide(user(UserRoleEnum.CUSTOMER), "/farm-kart/api/v1/orders/42")).isTrue();
+        assertThat(decide(user(UserRoleEnum.BUYER), "/farm-kart/api/v1/orders/42")).isTrue();
     }
 
     @Test
     void deniesRoleNotListedForThePath() {
-        assertThat(decide(user(UserRoleEnum.CUSTOMER), "/farm-kart/api/v1/admin/users")).isFalse();
+        assertThat(decide(user(UserRoleEnum.BUYER), "/farm-kart/api/v1/admin/users")).isFalse();
     }
 
     @Test
@@ -55,7 +55,7 @@ class FkRoleAuthorizationManagerTest {
 
     @Test
     void unlistedApiPathRequiresAnyAuthenticatedRole() {
-        assertThat(decide(user(UserRoleEnum.CUSTOMER), "/farm-kart/api/v1/brand-new-feature/x")).isTrue();
+        assertThat(decide(user(UserRoleEnum.BUYER), "/farm-kart/api/v1/brand-new-feature/x")).isTrue();
         assertThat(decide(null, "/farm-kart/api/v1/brand-new-feature/x")).isFalse();
     }
 

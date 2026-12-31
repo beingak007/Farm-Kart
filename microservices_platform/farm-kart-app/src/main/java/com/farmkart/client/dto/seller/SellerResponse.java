@@ -1,10 +1,10 @@
-package com.farmkart.client.dto.vendor;
+package com.farmkart.client.dto.seller;
 
-import com.farmkart.client.enums.VendorStatus;
+import com.farmkart.client.enums.SellerStatus;
 
 import java.time.Instant;
 
-public record VendorResponse(
+public record SellerResponse(
         Long id,
         Long userId,
         String farmName,
@@ -12,7 +12,7 @@ public record VendorResponse(
         String state,
         String district,
         String pincode,
-        VendorStatus status,
+        SellerStatus status,
         Instant createdAt
 ) {
 }

@@ -7,7 +7,7 @@ export const keys = {
   product: (id) => ['products', 'detail', String(id)],
   categories: ['categories'],
   order: (id) => ['orders', String(id)],
-  vendor: (id) => ['vendors', String(id)],
+  seller: (id) => ['sellers', String(id)],
 };
 
 const useToken = () => useAuth().auth?.accessToken;
@@ -58,11 +58,11 @@ export function useOrdersById(ids) {
   return useQueries({ queries: ids.map((id) => orderQuery(id, token)) });
 }
 
-export function useVendor(id) {
+export function useSeller(id) {
   const token = useToken();
   return useQuery({
-    queryKey: keys.vendor(id),
-    queryFn: ({ signal }) => api.getVendor(id, token, signal),
+    queryKey: keys.seller(id),
+    queryFn: ({ signal }) => api.getSeller(id, token, signal),
     enabled: Boolean(id),
   });
 }
@@ -85,12 +85,12 @@ export function useCancelOrder() {
   });
 }
 
-export function useOnboardVendor() {
+export function useOnboardSeller() {
   const token = useToken();
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (body) => api.onboardVendor(body, token),
-    onSuccess: (vendor) => client.setQueryData(keys.vendor(vendor.id), vendor),
+    mutationFn: (body) => api.onboardSeller(body, token),
+    onSuccess: (seller) => client.setQueryData(keys.seller(seller.id), seller),
   });
 }
 

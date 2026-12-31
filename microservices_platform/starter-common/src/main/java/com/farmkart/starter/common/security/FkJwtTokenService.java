@@ -35,7 +35,7 @@ public class FkJwtTokenService {
         return Jwts.builder()
                 .id(UUID.randomUUID().toString())
                 .subject(String.valueOf(userId))
-                .claim("role", role != null ? role.name() : UserRoleEnum.CUSTOMER.name())
+                .claim("role", role != null ? role.name() : UserRoleEnum.BUYER.name())
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plus(accessTokenExpiryMinutes, ChronoUnit.MINUTES)))
                 .signWith(secretKey)
@@ -52,7 +52,7 @@ public class FkJwtTokenService {
         UserRoleEnum role = UserRoleEnum.resolve(claims.get("role", String.class));
         return new FkJwtClaims(
                 userId,
-                role != null ? role : UserRoleEnum.CUSTOMER,
+                role != null ? role : UserRoleEnum.BUYER,
                 claims.getId(),
                 claims.getIssuedAt() != null ? claims.getIssuedAt().toInstant() : null,
                 claims.getExpiration() != null ? claims.getExpiration().toInstant() : null);

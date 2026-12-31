@@ -6,7 +6,7 @@ import java.util.List;
 
 public record ProductResponse(
         Long id,
-        Long vendorId,
+        Long sellerId,
         Long categoryId,
         String title,
         String description,
