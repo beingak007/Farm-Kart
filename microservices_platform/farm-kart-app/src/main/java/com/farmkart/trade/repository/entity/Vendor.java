@@ -1,7 +1,7 @@
-package com.farmkart.repository.entity;
+package com.farmkart.trade.repository.entity;
 
 import com.farmkart.client.enums.VendorStatus;
-import com.farmkart.starter.common.persistence.FkAuditEntity;
+import com.farmkart.starter.common.persistence.FkAuditableEntity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -10,7 +10,7 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "vendors")
-public class Vendor extends FkAuditEntity {
+public class Vendor extends FkAuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

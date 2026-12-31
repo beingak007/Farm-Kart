@@ -33,7 +33,7 @@ public class YardRequestService {
     }
 
     /** The caller (an authenticated farmer user) offers material to a yard. */
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     public YardRequestResponse create(Long callerUserId, YardRequestCreateRequest request) {
         Farmer farmer = requireFarmerProfile(callerUserId);
 
@@ -48,7 +48,7 @@ public class YardRequestService {
         return toResponse(requestRepo.save(entity));
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public Page<YardRequestResponse> myRequests(Long callerUserId, Pageable pageable) {
         Farmer farmer = requireFarmerProfile(callerUserId);
         return requestRepo.findByFarmerIdOrderByRequestedAtDesc(farmer.getId(), pageable)
@@ -56,14 +56,14 @@ public class YardRequestService {
     }
 
     /** The yard's inbox: oldest pending offers first. */
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public Page<YardRequestResponse> pending(Pageable pageable) {
         return requestRepo.findByStatusOrderByRequestedAtAsc(YardRequestStatus.PENDING, pageable)
                 .map(this::toResponse);
     }
 
     /** Everything farmers have published, newest first; optionally one status. */
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public Page<YardRequestResponse> browse(YardRequestStatus status, Pageable pageable) {
         Page<FarmerYardRequest> page = status != null
                 ? requestRepo.findByStatusOrderByRequestedAtAsc(status, pageable)
@@ -72,19 +72,19 @@ public class YardRequestService {
     }
 
     /** Yard side: agree to the offer — from now on the farmer may bring the material. */
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     public YardRequestResponse accept(Long requestId, String note) {
         return decide(requestId, YardRequestStatus.ACCEPTED, note);
     }
 
     /** Yard side: decline the offer. */
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     public YardRequestResponse reject(Long requestId, String note) {
         return decide(requestId, YardRequestStatus.REJECTED, note);
     }
 
     /** Farmer side: withdraw an offer the yard has not decided yet. */
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     public YardRequestResponse cancel(Long requestId, Long callerUserId) {
         FarmerYardRequest request = requireOwnRequest(requestId, callerUserId);
         if (request.getStatus() != YardRequestStatus.PENDING) {
@@ -99,7 +99,7 @@ public class YardRequestService {
      * Farmer side: material delivered to the yard. Allowed only after the
      * yard accepted — the rule the whole flow exists for.
      */
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     public YardRequestResponse complete(Long requestId, Long callerUserId) {
         FarmerYardRequest request = requireOwnRequest(requestId, callerUserId);
         if (request.getStatus() != YardRequestStatus.ACCEPTED) {

@@ -1,9 +1,10 @@
 package com.farmkart.dbmigration;
 
 import com.farmkart.starter.common.migration.ContextFlywayRunner;
-import com.farmkart.starter.common.migration.FlywayContextDescriptor;
 import com.farmkart.starter.common.migration.FlywayMigrationDefaults;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -15,86 +16,84 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
 /**
- * Proves the shared MySQL database's per-context Flyway split (ADR-0005 Stage 1a)
- * for both paths the platform must support:
- * fresh installation from an empty database, and in-place upgrade of an
- * environment that was migrated with the pre-split combined history.
+ * Proves the shared MySQL database's single flat Flyway run (central
+ * db-migration module) for both paths the platform must support: fresh
+ * installation from an empty database, and in-place upgrade of an environment
+ * that was migrated during the per-context split era.
  */
 @Testcontainers(disabledWithoutDocker = true)
 class MySqlContextMigrationTest {
 
-    /** Mirrors the context list wired in FarmKartAppConfig. */
-    private static final List<FlywayContextDescriptor> CONTEXTS = List.of(
-            new FlywayContextDescriptor("core", "classpath:db/migration/mysql/farmkart_main/core"),
-            new FlywayContextDescriptor("farmer", "classpath:db/migration/mysql/farmkart_main/farmer"),
-            new FlywayContextDescriptor("buyer", "classpath:db/migration/mysql/farmkart_main/buyer"),
-            new FlywayContextDescriptor("logistics", "classpath:db/migration/mysql/farmkart_main/logistics"),
-            new FlywayContextDescriptor("warehouse", "classpath:db/migration/mysql/farmkart_warehouse/warehouse"),
-            new FlywayContextDescriptor("market_price", "classpath:db/migration/mysql/farmkart_main/market_price"),
-            new FlywayContextDescriptor("admin", "classpath:db/migration/mysql/farmkart_main/admin"),
-            new FlywayContextDescriptor("product_catalog", "classpath:db/migration/mysql/farmkart_main/product_catalog"),
-            new FlywayContextDescriptor("reporting", "classpath:db/migration/mysql/farmkart_main/reporting"),
-            new FlywayContextDescriptor("ai_advisory", "classpath:db/migration/mysql/farmkart_main/ai_advisory"));
+    private static final String LOCATION = "classpath:db/migration/mysql";
+
+    /** Mirrors the legacy context-table list wired in FarmKartAppConfig. */
+    private static final List<String> LEGACY_TABLES = List.of(
+            "flyway_schema_history_core",
+            "flyway_schema_history_farmer",
+            "flyway_schema_history_buyer",
+            "flyway_schema_history_logistics",
+            "flyway_schema_history_warehouse",
+            "flyway_schema_history_market_price",
+            "flyway_schema_history_admin",
+            "flyway_schema_history_product_catalog",
+            "flyway_schema_history_reporting",
+            "flyway_schema_history_ai_advisory");
 
     @Container
     private static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0");
 
     @Test
-    void freshInstallMigratesEveryContextWithItsOwnHistory() throws Exception {
+    void freshInstallMigratesEverythingIntoOneHistory() throws Exception {
         DataSource ds = databaseDataSource("fresh_install");
 
-        new ContextFlywayRunner(ds, CONTEXTS).run();
+        new ContextFlywayRunner(ds, LOCATION, LEGACY_TABLES).run();
 
-        for (FlywayContextDescriptor context : CONTEXTS) {
-            assertThat(MigrationTestSupport.tableExists(ds, context.historyTable()))
-                    .as("history table for context %s", context.name())
-                    .isTrue();
-            long applied = MigrationTestSupport.count(ds,
-                    "SELECT COUNT(*) FROM " + context.historyTable() + " WHERE success = 1 AND type = 'SQL'");
-            assertThat(applied)
-                    .as("applied migrations for context %s", context.name())
-                    .isEqualTo(versionCount(context));
-        }
+        long applied = MigrationTestSupport.count(ds,
+                "SELECT COUNT(*) FROM flyway_schema_history WHERE success = 1 AND type = 'SQL'");
+        assertThat(applied).isEqualTo(migrationFileCount());
+        // Configuration, application and login data stays in MySQL ...
         assertThat(MigrationTestSupport.tableExists(ds, "users")).isTrue();
-        assertThat(MigrationTestSupport.tableExists(ds, "farmers")).isTrue();
-        assertThat(MigrationTestSupport.tableExists(ds, "crops")).isTrue();
-        assertThat(MigrationTestSupport.tableExists(ds, "flyway_schema_history")).isFalse();
+        assertThat(MigrationTestSupport.tableExists(ds, "refresh_tokens")).isTrue();
+        assertThat(MigrationTestSupport.tableExists(ds, "audit_logs")).isTrue();
+        assertThat(MigrationTestSupport.tableExists(ds, "event_outbox")).isTrue();
+        // ... business read/write data ends up in Postgres (FARM-033 drops it here).
+        assertThat(MigrationTestSupport.tableExists(ds, "farmers")).isFalse();
+        assertThat(MigrationTestSupport.tableExists(ds, "crops")).isFalse();
+        assertThat(MigrationTestSupport.tableExists(ds, "warehouses")).isFalse();
+        // No split-era tables appear on a fresh install.
+        assertThat(MigrationTestSupport.tableExists(ds, "flyway_schema_history_core")).isFalse();
 
         // Second run must be a no-op: validation passes, nothing re-applies.
-        assertThatCode(() -> new ContextFlywayRunner(ds, CONTEXTS).run()).doesNotThrowAnyException();
+        assertThatCode(() -> new ContextFlywayRunner(ds, LOCATION, LEGACY_TABLES).run())
+                .doesNotThrowAnyException();
     }
 
     @Test
-    void upgradeFromCombinedHistorySeedsPerContextHistoriesWithoutReapplying() throws Exception {
+    void upgradeFromSplitHistoriesMergesWithoutReapplying() throws Exception {
         DataSource ds = databaseDataSource("legacy_upgrade");
 
-        // Simulate a pre-split environment: one combined Flyway run over all locations.
-        String[] allLocations = CONTEXTS.stream()
-                .map(FlywayContextDescriptor::location)
-                .toArray(String[]::new);
-        FlywayMigrationDefaults.load(ds, allLocations).migrate();
-        long combinedRows = MigrationTestSupport.count(ds,
+        // Simulate a split-era environment: applied rows live in a per-context
+        // history table and the combined table does not exist.
+        FlywayMigrationDefaults.loadForContext(ds, "flyway_schema_history_core", LOCATION).migrate();
+        long splitRows = MigrationTestSupport.count(ds,
+                "SELECT COUNT(*) FROM flyway_schema_history_core WHERE success = 1 AND type = 'SQL'");
+        assertThat(MigrationTestSupport.tableExists(ds, "flyway_schema_history")).isFalse();
+
+        // The combined runner must merge the rows and re-apply nothing.
+        assertThatCode(() -> new ContextFlywayRunner(ds, LOCATION, LEGACY_TABLES).run())
+                .doesNotThrowAnyException();
+
+        long mergedRows = MigrationTestSupport.count(ds,
                 "SELECT COUNT(*) FROM flyway_schema_history WHERE success = 1 AND type = 'SQL'");
-
-        // The split runner must seed per-context histories and re-apply nothing.
-        assertThatCode(() -> new ContextFlywayRunner(ds, CONTEXTS).run()).doesNotThrowAnyException();
-
-        long seededTotal = 0;
-        for (FlywayContextDescriptor context : CONTEXTS) {
-            long applied = MigrationTestSupport.count(ds,
-                    "SELECT COUNT(*) FROM " + context.historyTable() + " WHERE success = 1 AND type = 'SQL'");
-            assertThat(applied)
-                    .as("seeded history rows for context %s", context.name())
-                    .isEqualTo(versionCount(context));
-            seededTotal += applied;
-        }
-        assertThat(seededTotal).isEqualTo(combinedRows);
-        // Legacy combined history stays in place as an inert record.
-        assertThat(MigrationTestSupport.tableExists(ds, "flyway_schema_history")).isTrue();
+        assertThat(mergedRows).isEqualTo(splitRows);
+        // The split-era table stays in place as an inert record.
+        assertThat(MigrationTestSupport.tableExists(ds, "flyway_schema_history_core")).isTrue();
     }
 
-    private static long versionCount(FlywayContextDescriptor context) {
-        return ContextFlywayRunner.migrationVersionsIn(context.location()).size();
+    private static long migrationFileCount() throws Exception {
+        Resource[] resources = new PathMatchingResourcePatternResolver()
+                .getResources(LOCATION.replaceFirst("^classpath:", "classpath*:") + "/V*.sql");
+        return resources.length;
     }
 
     /** Creates a dedicated database inside the container and returns a DataSource for it. */

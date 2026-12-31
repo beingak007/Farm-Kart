@@ -1,6 +1,6 @@
 package com.farmkart.warehouse.app.entity;
 
-import com.farmkart.starter.common.persistence.FkAuditEntity;
+import com.farmkart.starter.common.persistence.FkAuditableEntity;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -9,7 +9,7 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "warehouse_booking_live")
-public class WarehouseBookingLive extends FkAuditEntity {
+public class WarehouseBookingLive extends FkAuditableEntity {
 
     @Id
     @Column(name = "booking_id")

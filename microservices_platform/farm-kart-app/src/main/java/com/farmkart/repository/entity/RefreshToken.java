@@ -1,6 +1,6 @@
 package com.farmkart.repository.entity;
 
-import com.farmkart.starter.common.persistence.FkAuditEntity;
+import com.farmkart.starter.common.persistence.FkAuditableEntity;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -9,7 +9,7 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "refresh_tokens")
-public class RefreshToken extends FkAuditEntity {
+public class RefreshToken extends FkAuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

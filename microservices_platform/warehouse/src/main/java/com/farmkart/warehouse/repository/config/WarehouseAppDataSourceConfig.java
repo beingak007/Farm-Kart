@@ -72,6 +72,6 @@ public class WarehouseAppDataSourceConfig {
 
     @Bean(initMethod = "migrate")
     public Flyway warehouseAppFlyway(@Qualifier("warehouseAppDataSource") DataSource dataSource) {
-        return FlywayMigrationDefaults.load(dataSource, "classpath:db/migration/postgresql/farmkart_warehouse_app/warehouse_app");
+        return FlywayMigrationDefaults.load(dataSource, "classpath:db/migration/farmkart_warehouse_app");
     }
 }

@@ -3,9 +3,9 @@ package com.farmkart.service.order;
 import com.farmkart.client.dto.order.CreateOrderRequest;
 import com.farmkart.client.dto.order.OrderResponse;
 import com.farmkart.client.enums.OrderStatus;
-import com.farmkart.repository.OrderRepository;
-import com.farmkart.repository.entity.Order;
-import com.farmkart.repository.entity.OrderItem;
+import com.farmkart.trade.repository.OrderRepository;
+import com.farmkart.trade.repository.entity.Order;
+import com.farmkart.trade.repository.entity.OrderItem;
 import com.farmkart.client.constants.FarmKartServiceConstants;
 import com.farmkart.client.enums.OrderCancelReasonEnum;
 import com.farmkart.starter.common.constants.FkCurrencyConstants;
@@ -33,7 +33,7 @@ public class OrderService {
         this.eventPublisher = eventPublisher;
     }
 
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     public OrderResponse createOrder(CreateOrderRequest request) {
         Order order = new Order();
         order.setBuyerId(request.buyerId());
@@ -66,14 +66,14 @@ public class OrderService {
         return toResponse(order);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public OrderResponse getById(Long id) {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(404, "Order not found"));
         return toResponse(order);
     }
 
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     public OrderResponse cancel(Long id) {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(404, "Order not found"));

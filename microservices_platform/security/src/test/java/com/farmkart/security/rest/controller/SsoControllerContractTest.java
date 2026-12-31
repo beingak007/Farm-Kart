@@ -2,6 +2,7 @@ package com.farmkart.security.rest.controller;
 
 import com.farmkart.common.rest.exception.GlobalExceptionHandler;
 import com.farmkart.security.service.sso.SsoService;
+import com.farmkart.security.service.sso.SsoServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -20,7 +21,7 @@ class SsoControllerContractTest {
 
     @BeforeEach
     void setUp() {
-        SsoService ssoService = new SsoService("", "");
+        SsoService ssoService = new SsoServiceImpl("", "");
         mvc = MockMvcBuilders.standaloneSetup(new SsoController(ssoService))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();

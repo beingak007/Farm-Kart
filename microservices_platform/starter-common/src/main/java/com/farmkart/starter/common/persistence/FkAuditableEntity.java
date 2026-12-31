@@ -6,6 +6,8 @@ import jakarta.persistence.MappedSuperclass;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.time.Instant;
 
 /**
@@ -18,7 +20,9 @@ import java.time.Instant;
  * Name columns stay NULL until tokens carry name claims.</p>
  */
 @MappedSuperclass
-public abstract class FkAuditEntity {
+public abstract class FkAuditableEntity implements Serializable {
+	@Serial
+	private static final long serialVersionUID = -8676973319133733449L;
 
     @Column(name = "created_user_id", updatable = false)
     private Long createdUserId;

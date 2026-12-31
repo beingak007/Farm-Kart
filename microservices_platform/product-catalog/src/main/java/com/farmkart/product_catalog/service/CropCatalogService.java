@@ -40,7 +40,7 @@ public class CropCatalogService {
 
     // ── Categories ────────────────────────────────────────────────────────
 
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     @CacheEvict(cacheNames = FkCacheNames.PRODUCT_CATEGORY, allEntries = true)
     public Long createCategory(CreateCategoryRequest req) {
         CropCategory cat = new CropCategory();
@@ -52,7 +52,7 @@ public class CropCatalogService {
         return categoryRepo.save(cat).getId();
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     @Cacheable(cacheNames = FkCacheNames.PRODUCT_CATEGORY)
     public List<CropCategoryResponse> listActiveCategories() {
         return categoryRepo.findByIsActiveOrderByNameAsc(true).stream()
@@ -74,7 +74,7 @@ public class CropCatalogService {
 
     // ── Crops ─────────────────────────────────────────────────────────────
 
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     public CropResponse createCrop(CreateCropRequest req) {
         CropCategory cat = categoryRepo.findById(req.categoryId())
                 .orElseThrow(() -> new BusinessException(404, "Category not found: " + req.categoryId()));
@@ -95,30 +95,30 @@ public class CropCatalogService {
         return toResponse(crop);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     @Cacheable(cacheNames = FkCacheNames.PRODUCT_BY_ID, key = "#cropId")
     public CropResponse getById(Long cropId) {
         return toResponse(cropRepo.findById(cropId)
                 .orElseThrow(() -> new BusinessException(404, "Crop not found: " + cropId)));
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public CropResponse getBySlug(String slug) {
         return toResponse(cropRepo.findBySlug(slug)
                 .orElseThrow(() -> new BusinessException(404, "Crop not found: " + slug)));
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public Page<CropResponse> search(String query, Pageable pageable) {
         return cropRepo.search(query, pageable).map(this::toResponse);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public Page<CropResponse> listByCategory(Long categoryId, Pageable pageable) {
         return cropRepo.findByCategoryIdAndIsActive(categoryId, true, pageable).map(this::toResponse);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public Page<CropResponse> listOrganic(Pageable pageable) {
         return cropRepo.findByIsOrganicAndIsActive(true, true, pageable).map(this::toResponse);
     }

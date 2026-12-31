@@ -11,11 +11,6 @@
     <artifactId>agent</artifactId>
     <name>agent</name>
     <dependencies>
-        <!-- All Flyway SQL lives in the central db-migration module -->
-        <dependency>
-            <groupId>com.farmkart</groupId>
-            <artifactId>db-migration</artifactId>
-        </dependency>
         <dependency>
             <groupId>com.farmkart</groupId>
             <artifactId>starter-common</artifactId>
@@ -85,6 +80,11 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <!-- Keep the plain jar as the main artifact: architecture-tests
+                         scans these classes; the runnable jar gets the exec classifier. -->
+                    <classifier>exec</classifier>
+                </configuration>
             </plugin>
         </plugins>
     </build>

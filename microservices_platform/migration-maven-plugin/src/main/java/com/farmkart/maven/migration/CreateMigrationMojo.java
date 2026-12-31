@@ -21,10 +21,10 @@ import java.util.stream.Stream;
  * engine/context directory.
  *
  * <pre>
- *   mvn migration:create -Ddatabase=mysql -Dcontext=farmer
- *     → .../db/migration/mysql/farmer/V1797949200.sql
- *   mvn migration:create -Ddatabase=postgresql -Dcontext=framework -Dname=add_view_flags
- *     → .../db/migration/postgresql/framework/V1797949200__add_view_flags.sql
+ *   mvn migration:create -Ddatabase=mysql -Dcontext=main
+ *     → db-migration/.../db/migration/mysql/V1797949200.sql
+ *   mvn migration:create -Ddatabase=postgresql -Dcontext=business -Dname=add_view_flags
+ *     → db-migration/.../db/migration/postgresql/V1797949200__add_view_flags.sql
  * </pre>
  *
  * <p>The version is the current Unix time in seconds (UTC). If a file with
@@ -41,28 +41,31 @@ import java.util.stream.Stream;
 @Mojo(name = "create", aggregator = true, requiresProject = true)
 public class CreateMigrationMojo extends AbstractMojo {
 
-    /** Context name → migration directory relative to the reactor root. */
-    private static final Map<String, String> CONTEXT_DIRS = Map.ofEntries(
-            Map.entry("core", "db-migration/src/main/resources/db/migration/mysql/farmkart_main/core"),
-            Map.entry("farmer", "db-migration/src/main/resources/db/migration/mysql/farmkart_main/farmer"),
-            Map.entry("buyer", "db-migration/src/main/resources/db/migration/mysql/farmkart_main/buyer"),
-            Map.entry("logistics", "db-migration/src/main/resources/db/migration/mysql/farmkart_main/logistics"),
-            Map.entry("warehouse", "db-migration/src/main/resources/db/migration/mysql/farmkart_warehouse/warehouse"),
-            Map.entry("market_price",
-                    "db-migration/src/main/resources/db/migration/mysql/farmkart_main/market_price"),
-            Map.entry("admin", "db-migration/src/main/resources/db/migration/mysql/farmkart_main/admin"),
-            Map.entry("product_catalog",
-                    "db-migration/src/main/resources/db/migration/mysql/farmkart_main/product_catalog"),
-            Map.entry("reporting", "db-migration/src/main/resources/db/migration/mysql/farmkart_main/reporting"),
-            Map.entry("ai_advisory",
-                    "db-migration/src/main/resources/db/migration/mysql/farmkart_main/ai_advisory"),
-            Map.entry("notification",
-                    "db-migration/src/main/resources/db/migration/mysql/farmkart_main/notification"),
-            Map.entry("agent", "db-migration/src/main/resources/db/migration/mysql/farmkart_agent/agent"),
-            Map.entry("framework",
-                    "db-migration/src/main/resources/db/migration/postgresql/farmkart_framework/framework"),
-            Map.entry("warehouse_app",
-                    "db-migration/src/main/resources/db/migration/postgresql/farmkart_warehouse_app/warehouse_app"));
+    /** A context's engine and its migration directory relative to the reactor root. */
+    private record ContextDir(String engine, String dir) { }
+
+    /** Context name → engine + migration directory. */
+    private static final Map<String, ContextDir> CONTEXT_DIRS = Map.ofEntries(
+            // MySQL keeps configuration, application and login data (flat central folder).
+            Map.entry("main", new ContextDir("mysql", "db-migration/src/main/resources/db/migration/mysql")),
+            Map.entry("core", new ContextDir("mysql", "db-migration/src/main/resources/db/migration/mysql")),
+            Map.entry("admin", new ContextDir("mysql", "db-migration/src/main/resources/db/migration/mysql")),
+            // Business read/write data lives in the shared Postgres database (farmkart_app);
+            // the old domain context names are aliases for the same flat folder.
+            Map.entry("business", new ContextDir("postgresql", "db-migration/src/main/resources/db/migration/postgresql")),
+            Map.entry("farmer", new ContextDir("postgresql", "db-migration/src/main/resources/db/migration/postgresql")),
+            Map.entry("buyer", new ContextDir("postgresql", "db-migration/src/main/resources/db/migration/postgresql")),
+            Map.entry("logistics", new ContextDir("postgresql", "db-migration/src/main/resources/db/migration/postgresql")),
+            Map.entry("warehouse", new ContextDir("postgresql", "db-migration/src/main/resources/db/migration/postgresql")),
+            Map.entry("market_price", new ContextDir("postgresql", "db-migration/src/main/resources/db/migration/postgresql")),
+            Map.entry("product_catalog", new ContextDir("postgresql", "db-migration/src/main/resources/db/migration/postgresql")),
+            Map.entry("reporting", new ContextDir("postgresql", "db-migration/src/main/resources/db/migration/postgresql")),
+            Map.entry("ai_advisory", new ContextDir("postgresql", "db-migration/src/main/resources/db/migration/postgresql")),
+            // Services with their own keyspace keep migrations in their own module.
+            Map.entry("notification", new ContextDir("mysql", "notification/src/main/resources/db/migration/mysql")),
+            Map.entry("agent", new ContextDir("mysql", "agent/src/main/resources/db/migration/mysql")),
+            Map.entry("framework", new ContextDir("postgresql", "framework/src/main/resources/db/migration/farmkart_framework")),
+            Map.entry("warehouse_app", new ContextDir("postgresql", "warehouse/src/main/resources/db/migration/farmkart_warehouse_app")));
 
     /** Target engine: {@code mysql} or {@code postgresql}. */
     @Parameter(property = "database", required = true)
@@ -86,16 +89,16 @@ public class CreateMigrationMojo extends AbstractMojo {
             throw new MojoExecutionException(
                     "Unknown database '" + database + "'. Use -Ddatabase=mysql or -Ddatabase=postgresql.");
         }
-        String relativeDir = CONTEXT_DIRS.get(context);
-        if (relativeDir == null) {
+        ContextDir contextDir = CONTEXT_DIRS.get(context);
+        if (contextDir == null) {
             throw new MojoExecutionException("Unknown context '" + context + "'. Known contexts: "
                     + String.join(", ", CONTEXT_DIRS.keySet().stream().sorted().toList()));
         }
-        if (!relativeDir.contains("/db/migration/" + engine + "/")) {
-            String actualEngine = relativeDir.contains("/db/migration/mysql/") ? "mysql" : "postgresql";
-            throw new MojoExecutionException("Context '" + context + "' is a " + actualEngine
+        if (!contextDir.engine().equals(engine)) {
+            throw new MojoExecutionException("Context '" + context + "' is a " + contextDir.engine()
                     + " context; its SQL must never run against " + engine + ".");
         }
+        String relativeDir = contextDir.dir();
 
         Path root = session.getTopLevelProject().getBasedir().toPath();
         Path dir = root.resolve(relativeDir);

@@ -47,7 +47,7 @@ public class WarehouseLocationService {
                 warehouse.getLatitude(), warehouse.getLongitude(), farmerContact);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public BookingLiveLocationResponse updateLocation(Long bookingId, PostBookingLocationRequest req) {
         WarehouseBooking booking = bookingRepo.findById(bookingId)
                 .orElseThrow(() -> new BusinessException(404, "Booking not found"));

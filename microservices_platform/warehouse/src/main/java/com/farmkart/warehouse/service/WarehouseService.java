@@ -43,18 +43,18 @@ public class WarehouseService {
         this.locationService = locationService;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public Page<WarehouseResponse> listByState(String state, Pageable pageable) {
         return warehouseRepo.findByStateAndStatus(state, WarehouseStatusEnum.ACTIVE.getValue(), pageable)
                 .map(this::toResponse);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public List<WarehouseResponse> findAvailable(String state, double tons) {
         return warehouseRepo.findAvailableInState(state, tons).stream().map(this::toResponse).toList();
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public List<NearbyWarehouseResponse> findNearby(double lat, double lng, double tons,
                                                     java.time.LocalDate startDate, java.time.LocalDate endDate,
                                                     Double radiusKm) {
@@ -65,7 +65,7 @@ public class WarehouseService {
     /**
      * Uber-style smart book: nearest available warehouse within 100 km, auto-confirm + notify.
      */
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     public SmartBookWarehouseResponse smartBook(SmartBookWarehouseRequest req) {
         double radius = req.radiusKm() != null ? req.radiusKm() : WarehouseServiceConstants.DEFAULT_MATCH_RADIUS_KM;
         String currency = req.currency() != null ? req.currency() : FkCurrencyConstants.DEFAULT_CODE;
@@ -110,7 +110,7 @@ public class WarehouseService {
                 match.distanceKm(), rent, currency, booking.getStatus());
     }
 
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     public Long book(BookWarehouseRequest req) {
         Warehouse w = warehouseRepo.findById(req.warehouseId())
                 .orElseThrow(() -> new BusinessException(404, "Warehouse not found: " + req.warehouseId()));

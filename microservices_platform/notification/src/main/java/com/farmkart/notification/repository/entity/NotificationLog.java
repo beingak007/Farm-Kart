@@ -2,7 +2,7 @@ package com.farmkart.notification.repository.entity;
 
 import com.farmkart.notification.client.enums.NotificationChannel;
 import com.farmkart.notification.client.enums.NotificationStatus;
-import com.farmkart.starter.common.persistence.FkAuditEntity;
+import com.farmkart.starter.common.persistence.FkAuditableEntity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -10,7 +10,7 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "notification_logs")
-public class NotificationLog extends FkAuditEntity {
+public class NotificationLog extends FkAuditableEntity {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

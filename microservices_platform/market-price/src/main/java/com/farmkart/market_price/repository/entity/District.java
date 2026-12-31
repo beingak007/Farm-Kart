@@ -1,6 +1,6 @@
 package com.farmkart.market_price.repository.entity;
 
-import com.farmkart.starter.common.persistence.FkAuditEntity;
+import com.farmkart.starter.common.persistence.FkAuditableEntity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -21,7 +21,7 @@ import java.time.Instant;
 @Table(name = "districts",
         uniqueConstraints = @UniqueConstraint(name = "uk_districts_state_name",
                 columnNames = {"state_id", "district_name"}))
-public class District extends FkAuditEntity {
+public class District extends FkAuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -73,7 +73,7 @@ class AuthServiceTest {
         ObjectProvider<FkTokenRevocationService> revocationProvider = mock(ObjectProvider.class);
         when(revocationProvider.getIfAvailable(any())).thenReturn(tokenRevocation);
 
-        authService = new AuthService(userRepository, refreshTokenRepository, passwordEncoder,
+        authService = new AuthServiceImpl(userRepository, refreshTokenRepository, passwordEncoder,
                 jwtUtil, otpService, smsGateway, eventPublisher, revocationProvider);
     }
 

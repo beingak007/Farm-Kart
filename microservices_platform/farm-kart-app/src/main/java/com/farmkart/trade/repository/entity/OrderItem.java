@@ -1,13 +1,13 @@
-package com.farmkart.repository.entity;
+package com.farmkart.trade.repository.entity;
 
-import com.farmkart.starter.common.persistence.FkAuditEntity;
+import com.farmkart.starter.common.persistence.FkAuditableEntity;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 
 @Entity
 @Table(name = "order_items")
-public class OrderItem extends FkAuditEntity {
+public class OrderItem extends FkAuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

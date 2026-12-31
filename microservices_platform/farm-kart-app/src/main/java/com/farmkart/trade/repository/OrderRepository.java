@@ -1,6 +1,6 @@
-package com.farmkart.repository;
+package com.farmkart.trade.repository;
 
-import com.farmkart.repository.entity.Order;
+import com.farmkart.trade.repository.entity.Order;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface OrderRepository extends JpaRepository<Order, Long> {

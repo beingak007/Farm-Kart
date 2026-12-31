@@ -1,6 +1,6 @@
 package com.farmkart.market_price.repository.entity;
 
-import com.farmkart.starter.common.persistence.FkAuditEntity;
+import com.farmkart.starter.common.persistence.FkAuditableEntity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -30,7 +30,7 @@ import java.time.LocalDate;
 @Table(name = "mandi_prices",
         uniqueConstraints = @UniqueConstraint(name = "uk_mandi_prices_daily",
                 columnNames = {"market_id", "commodity_id", "variety", "grade", "arrival_date"}))
-public class MandiPrice extends FkAuditEntity {
+public class MandiPrice extends FkAuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

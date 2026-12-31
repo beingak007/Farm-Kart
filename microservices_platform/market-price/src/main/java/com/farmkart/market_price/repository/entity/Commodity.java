@@ -1,6 +1,6 @@
 package com.farmkart.market_price.repository.entity;
 
-import com.farmkart.starter.common.persistence.FkAuditEntity;
+import com.farmkart.starter.common.persistence.FkAuditableEntity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -15,7 +15,7 @@ import java.time.Instant;
 /** An agricultural commodity (Onion, Tomato, Wheat, ...), as named by the source feed. */
 @Entity
 @Table(name = "commodities")
-public class Commodity extends FkAuditEntity {
+public class Commodity extends FkAuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

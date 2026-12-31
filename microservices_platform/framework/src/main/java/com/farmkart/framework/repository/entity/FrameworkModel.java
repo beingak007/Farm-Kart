@@ -1,6 +1,6 @@
 package com.farmkart.framework.repository.entity;
 
-import com.farmkart.starter.common.persistence.FkAuditEntity;
+import com.farmkart.starter.common.persistence.FkAuditableEntity;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -12,7 +12,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "fk_models")
-public class FrameworkModel extends FkAuditEntity {
+public class FrameworkModel extends FkAuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

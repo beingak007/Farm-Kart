@@ -1,6 +1,6 @@
-package com.farmkart.repository.entity;
+package com.farmkart.trade.repository.entity;
 
-import com.farmkart.starter.common.persistence.FkAuditEntity;
+import com.farmkart.starter.common.persistence.FkAuditableEntity;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -16,7 +16,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "products")
-public class Product extends FkAuditEntity {
+public class Product extends FkAuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

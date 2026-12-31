@@ -26,7 +26,7 @@ public class YardPriceService {
         this.yardPriceRepo = yardPriceRepo;
     }
 
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     public YardPriceResponse publish(Long publisherUserId, YardPricePublishRequest request) {
         if (publisherUserId == null) {
             throw new BusinessException(401, "Not authenticated");
@@ -49,7 +49,7 @@ public class YardPriceService {
     }
 
     /** The active price board; filter by material (best price first) or yard. */
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public Page<YardPriceResponse> board(String materialName, String yardName, Pageable pageable) {
         Page<YardPrice> page;
         if (materialName != null && !materialName.isBlank()) {

@@ -76,28 +76,28 @@ public class MandiPriceQueryService {
         this.ingestionProperties = ingestionProperties;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public List<StateResponse> listStates() {
         return stateRepository.findAllByOrderByStateNameAsc().stream()
                 .map(s -> new StateResponse(s.getId(), s.getStateName(), s.getStateCode()))
                 .toList();
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public List<DistrictResponse> listDistricts(Long stateId) {
         return districtRepository.findByStateIdOrderByDistrictNameAsc(stateId).stream()
                 .map(d -> new DistrictResponse(d.getId(), stateId, d.getDistrictName(), d.getDistrictCode()))
                 .toList();
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public List<MandiMarketResponse> listMarkets(Long districtId) {
         return marketRepository.findByDistrictIdOrderByMarketNameAsc(districtId).stream()
                 .map(m -> new MandiMarketResponse(m.getId(), districtId, m.getMarketName(), m.getMarketCode()))
                 .toList();
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public List<CommodityResponse> listCommodities() {
         return commodityRepository.findAllByOrderByCommodityNameAsc().stream()
                 .map(c -> new CommodityResponse(c.getId(), c.getCommodityName(), c.getCommodityCategory()))
@@ -109,7 +109,7 @@ public class MandiPriceQueryService {
      * State/district match exactly (case-insensitive); commodity matches by
      * contains, so "onion" also finds "Onion(Red)".
      */
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public PageResponse<MandiPriceResponse> search(String state, String district, String commodity,
                                                    LocalDate date, int page, int size) {
         int pageSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
@@ -142,7 +142,7 @@ public class MandiPriceQueryService {
     }
 
     /** One commodity across districts on one date (default: its latest reported date). */
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public List<DistrictPriceSummaryResponse> districtWise(String commodityName, LocalDate date) {
         Commodity commodity = requireCommodity(commodityName);
         LocalDate effectiveDate = date != null ? date
@@ -156,7 +156,7 @@ public class MandiPriceQueryService {
     }
 
     /** Latest reported price per market (and variety/grade) inside one district. */
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public List<MandiPriceResponse> marketWise(String districtName, String stateName, String commodityName) {
         District district = resolveDistrict(districtName, stateName);
         Commodity commodity = requireCommodity(commodityName);
@@ -165,7 +165,7 @@ public class MandiPriceQueryService {
                 .toList();
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public List<MandiPriceResponse> history(String districtName, String stateName, String commodityName,
                                             LocalDate from, LocalDate to) {
         if (from.isAfter(to)) {
@@ -183,7 +183,7 @@ public class MandiPriceQueryService {
     }
 
     /** Each district aggregated on its own latest reported date for the commodity. */
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public List<DistrictPriceSummaryResponse> compare(String commodityName, List<Long> districtIds) {
         if (districtIds == null || districtIds.isEmpty()) {
             throw new BusinessException(400, "Pass at least one district id to compare.");
@@ -199,7 +199,7 @@ public class MandiPriceQueryService {
     }
 
     /** Data freshness for the dashboard footer: last good sync + newest arrival date held. */
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public MandiLastSyncResponse lastSync() {
         Optional<MandiIngestionRun> lastSuccess =
                 runRepository.findTopByStatusOrderByFinishedAtDesc(MandiIngestionRun.Status.SUCCESS);
@@ -209,7 +209,7 @@ public class MandiPriceQueryService {
                 ingestionProperties.sourceName());
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(value = "appPostgresTransactionManager", readOnly = true)
     public List<MandiSyncRunResponse> listRecentRuns() {
         return runRepository.findTop20ByOrderByStartedAtDesc().stream()
                 .map(MandiPriceIngestionService::toResponse)

@@ -2,8 +2,8 @@ package com.farmkart.service.catalog;
 
 import com.farmkart.client.dto.catalog.CreateProductRequest;
 import com.farmkart.client.dto.catalog.ProductResponse;
-import com.farmkart.repository.entity.Product;
-import com.farmkart.repository.ProductRepository;
+import com.farmkart.trade.repository.entity.Product;
+import com.farmkart.trade.repository.ProductRepository;
 import com.farmkart.starter.common.exception.BusinessException;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
@@ -25,7 +25,7 @@ public class ProductService {
         this.productRepository = productRepository;
     }
 
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     public ProductResponse create(CreateProductRequest request) {
         Product product = new Product();
         product.setVendorId(request.vendorId());

@@ -6,8 +6,8 @@ import com.farmkart.client.enums.OrderStatus;
 import com.farmkart.contracts.events.FkTopics;
 import com.farmkart.contracts.events.PaymentFailedEvent;
 import com.farmkart.contracts.events.PaymentSuccessEvent;
-import com.farmkart.repository.OrderRepository;
-import com.farmkart.repository.entity.Order;
+import com.farmkart.trade.repository.OrderRepository;
+import com.farmkart.trade.repository.entity.Order;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -39,14 +39,14 @@ public class OrderPaymentStatusConsumer {
 
     /** Marks the order paid and confirms it when still in PLACED. */
     @KafkaListener(topics = FkTopics.PAYMENT_SUCCESS, groupId = FarmKartServiceConstants.KAFKA_GROUP_ORDER_SAGA)
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     public void onPaymentSuccess(PaymentSuccessEvent event) {
         applyPaymentStatus(event.orderId(), OrderPaymentStatus.PAID);
     }
 
     /** Records the failed payment attempt on the order. */
     @KafkaListener(topics = FkTopics.PAYMENT_FAILED, groupId = FarmKartServiceConstants.KAFKA_GROUP_ORDER_SAGA)
-    @Transactional
+    @Transactional("appPostgresTransactionManager")
     public void onPaymentFailed(PaymentFailedEvent event) {
         applyPaymentStatus(event.orderId(), OrderPaymentStatus.FAILED);
     }
