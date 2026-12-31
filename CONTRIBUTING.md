@@ -48,6 +48,9 @@ By participating in this project you agree to maintain a respectful, inclusive, 
 
 ## Development Setup
 
+> Setting up a brand-new machine? Follow the step-by-step guide:
+> [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md)
+
 ### Prerequisites
 
 | Tool | Version |
