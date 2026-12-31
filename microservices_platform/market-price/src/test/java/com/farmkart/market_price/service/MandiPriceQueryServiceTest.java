@@ -43,7 +43,7 @@ class MandiPriceQueryServiceTest {
         commodityRepo = mock(CommodityRepository.class);
         priceRepo = mock(MandiPriceRepository.class);
         runRepo = mock(MandiIngestionRunRepository.class);
-        service = new MandiPriceQueryService(stateRepo, districtRepo,
+        service = new MandiPriceQueryServiceImpl(stateRepo, districtRepo,
                 mock(MandiMarketRepository.class), commodityRepo, priceRepo, runRepo,
                 new MandiIngestionProperties(true, "https://api.data.gov.in", "r", "k",
                         500, 40, 3, "AGMARKNET via data.gov.in", 5000, 30000, 3, 2000));

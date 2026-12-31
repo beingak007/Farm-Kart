@@ -55,7 +55,7 @@ class MandiPriceIngestionServiceTest {
     private MandiPriceRepository priceRepo;
     private MandiIngestionRunRepository runRepo;
     private DomainEventPublisher eventPublisher;
-    private MandiPriceIngestionService service;
+    private MandiPriceIngestionServiceImpl service;
 
     @BeforeEach
     void setUp() {
@@ -68,7 +68,7 @@ class MandiPriceIngestionServiceTest {
         runRepo = mock(MandiIngestionRunRepository.class);
         eventPublisher = mock(DomainEventPublisher.class);
 
-        service = new MandiPriceIngestionService(client, properties("test-key"),
+        service = new MandiPriceIngestionServiceImpl(client, properties("test-key"),
                 stateRepo, districtRepo, marketRepo, commodityRepo, priceRepo, runRepo,
                 eventPublisher, mock(PlatformTransactionManager.class));
         service.clock = Clock.fixed(ZonedDateTime.of(TODAY.atTime(9, 0), IST).toInstant(), IST);
@@ -224,7 +224,7 @@ class MandiPriceIngestionServiceTest {
 
     @Test
     void refusesToRunWithoutAnApiKey() {
-        MandiPriceIngestionService noKey = new MandiPriceIngestionService(client, properties(""),
+        MandiPriceIngestionService noKey = new MandiPriceIngestionServiceImpl(client, properties(""),
                 stateRepo, districtRepo, marketRepo, commodityRepo, priceRepo, runRepo,
                 eventPublisher, mock(PlatformTransactionManager.class));
 
@@ -236,21 +236,21 @@ class MandiPriceIngestionServiceTest {
 
     @Test
     void parsesSourceDateFormatStrictly() {
-        assertThat(MandiPriceIngestionService.parseDate("31/12/2026")).isEqualTo(TODAY);
-        assertThat(MandiPriceIngestionService.parseDate("2026-12-31")).isEqualTo(TODAY);
-        assertThat(MandiPriceIngestionService.parseDate("31/13/2026")).isNull();
-        assertThat(MandiPriceIngestionService.parseDate("")).isNull();
-        assertThat(MandiPriceIngestionService.parseDate(null)).isNull();
+        assertThat(MandiPriceIngestionServiceImpl.parseDate("31/12/2026")).isEqualTo(TODAY);
+        assertThat(MandiPriceIngestionServiceImpl.parseDate("2026-12-31")).isEqualTo(TODAY);
+        assertThat(MandiPriceIngestionServiceImpl.parseDate("31/13/2026")).isNull();
+        assertThat(MandiPriceIngestionServiceImpl.parseDate("")).isNull();
+        assertThat(MandiPriceIngestionServiceImpl.parseDate(null)).isNull();
     }
 
     @Test
     void parsesPricesDefensively() {
-        assertThat(MandiPriceIngestionService.parsePrice("6,500")).isEqualByComparingTo("6500");
-        assertThat(MandiPriceIngestionService.parsePrice("6500.50")).isEqualByComparingTo("6500.50");
-        assertThat(MandiPriceIngestionService.parsePrice("0")).isNull();
-        assertThat(MandiPriceIngestionService.parsePrice("-10")).isNull();
-        assertThat(MandiPriceIngestionService.parsePrice("NR")).isNull();
-        assertThat(MandiPriceIngestionService.parsePrice(null)).isNull();
+        assertThat(MandiPriceIngestionServiceImpl.parsePrice("6,500")).isEqualByComparingTo("6500");
+        assertThat(MandiPriceIngestionServiceImpl.parsePrice("6500.50")).isEqualByComparingTo("6500.50");
+        assertThat(MandiPriceIngestionServiceImpl.parsePrice("0")).isNull();
+        assertThat(MandiPriceIngestionServiceImpl.parsePrice("-10")).isNull();
+        assertThat(MandiPriceIngestionServiceImpl.parsePrice("NR")).isNull();
+        assertThat(MandiPriceIngestionServiceImpl.parsePrice(null)).isNull();
     }
 
     private static MandiPrice existingPrice(String min, String max, String modal, LocalDate date) {

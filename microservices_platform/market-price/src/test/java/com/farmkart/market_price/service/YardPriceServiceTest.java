@@ -36,7 +36,7 @@ class YardPriceServiceTest {
     @BeforeEach
     void setUp() {
         repo = mock(YardPriceRepository.class);
-        service = new YardPriceService(repo);
+        service = new YardPriceServiceImpl(repo);
         when(repo.save(any(YardPrice.class))).thenAnswer(inv -> inv.getArgument(0));
     }
 

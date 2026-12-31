@@ -1,69 +1,31 @@
 package com.farmkart.framework.service;
 
-import com.farmkart.framework.client.dto.*;
+import com.farmkart.framework.client.dto.GridViewMetadataDTO;
+import com.farmkart.framework.client.dto.ModelFieldDTO;
+import com.farmkart.framework.client.dto.ModelMetadataDTO;
+import com.farmkart.framework.client.dto.ViewMetadataDTO;
 import com.farmkart.framework.client.enums.FkDataType;
 import com.farmkart.framework.client.enums.FkViewType;
-import com.farmkart.framework.service.view.IFarmKartViewService;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 
-/**
- * Facade service used by the REST layer.
- * Delegates to {@link IFarmKartViewService} (implemented by {@code GridViewService}).
- * Analogous to {@code FrameworkMetadataService} but fully expanded to expose the
- * complete model-field + grid-view API.
- */
-@Service
-@Transactional(readOnly = true, transactionManager = "frameworkTransactionManager")
-public class FrameworkMetadataService {
+/** Service contract; the implementation logic lives in FrameworkMetadataServiceImpl. */
+public interface FrameworkMetadataService {
 
-    private final IFarmKartViewService viewService;
+    List<ModelMetadataDTO> listModels();
 
-    public FrameworkMetadataService(IFarmKartViewService viewService) {
-        this.viewService = viewService;
-    }
+    ModelMetadataDTO getModel(String modelName);
 
-    // ── Models ─────────────────────────────────────────────────────────────
+    List<ModelFieldDTO> getModelFields(String modelName);
 
-    public List<ModelMetadataDTO> listModels() {
-        return viewService.listModels();
-    }
+    List<ModelFieldDTO> getModelFieldsByDataType(String modelName, FkDataType dataType);
 
-    public ModelMetadataDTO getModel(String modelName) {
-        return viewService.getModel(modelName);
-    }
+    List<ModelFieldDTO> getSearchableFields(String modelName);
 
-    public List<ModelFieldDTO> getModelFields(String modelName) {
-        return viewService.getModelFields(modelName);
-    }
+    ViewMetadataDTO getViewMetadata(String modelName, String viewName);
 
-    public List<ModelFieldDTO> getModelFieldsByDataType(String modelName, FkDataType dataType) {
-        return viewService.getModelFieldsByDataType(modelName, dataType);
-    }
+    GridViewMetadataDTO getGridViewMetadata(String modelName, String viewName);
 
-    public List<ModelFieldDTO> getSearchableFields(String modelName) {
-        return viewService.getSearchableFields(modelName);
-    }
+    List<String> getViewNames(String modelName);
 
-    // ── Views ──────────────────────────────────────────────────────────────
-
-    /** Lightweight view metadata (no deep column settings). */
-    public ViewMetadataDTO getViewMetadata(String modelName, String viewName) {
-        return viewService.getViewMetadata(modelName, viewName);
-    }
-
-    /** Full grid-view metadata for dynamic table rendering. */
-    public GridViewMetadataDTO getGridViewMetadata(String modelName, String viewName) {
-        return viewService.getGridViewMetadata(modelName, viewName);
-    }
-
-    public List<String> getViewNames(String modelName) {
-        return viewService.getViewNames(modelName);
-    }
-
-    public List<ViewMetadataDTO> getViewsByType(String modelName, FkViewType viewType) {
-        return viewService.getViewsByType(modelName, viewType);
-    }
+    List<ViewMetadataDTO> getViewsByType(String modelName, FkViewType viewType);
 }
