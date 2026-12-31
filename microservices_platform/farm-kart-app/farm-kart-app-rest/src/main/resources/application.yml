@@ -110,6 +110,28 @@ farmkart:
   security:
     enabled: true
 
+  # Mandi price ingestion (FARM-031): Government of India open data —
+  # AGMARKNET daily prices via api.data.gov.in. The API key is free and
+  # personal: register at https://data.gov.in and export DATA_GOV_IN_API_KEY.
+  # Without a key the scheduled sync skips itself and the manual sync endpoint
+  # answers 503 with instructions. Prices are INR per quintal as reported.
+  mandi:
+    ingestion:
+      enabled: ${MANDI_SYNC_ENABLED:true}
+      base-url: https://api.data.gov.in
+      resource-id: 9ef84268-d588-465a-a308-a864a43d0070
+      api-key: ${DATA_GOV_IN_API_KEY:}
+      page-size: 500
+      max-pages: 40                    # safety cap: 40 x 500 = 20k records/run
+      cron: "0 30 7 * * *"             # daily, after AGMARKNET's morning publish
+      zone: Asia/Kolkata
+      correction-window-days: 3        # re-reported rows older than this are never overwritten
+      source-name: AGMARKNET via data.gov.in
+      connect-timeout-ms: 5000
+      read-timeout-ms: 30000
+      retry-max-attempts: 3
+      retry-backoff-ms: 2000
+
   # Product catalog search (merged module)
   elasticsearch:
     host: ${ELASTICSEARCH_HOST:http://localhost:9200}

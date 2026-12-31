@@ -71,6 +71,13 @@ public final class FkApiRoleRegistry {
             "/api/v1/products",
             "/api/v1/catalog",
             "/api/v1/market-prices",
+            // government open-data mandi prices + their reference data (FARM-031):
+            // browsable by anyone, written only by ingestion (admin-gated)
+            "/api/v1/mandi-prices",
+            "/api/v1/states",
+            "/api/v1/districts",
+            "/api/v1/markets",
+            "/api/v1/commodities",
             "/api/v1/framework",
             // warehouse details are browsable like store locations; booking stays a write
             "/api/v1/warehouses"

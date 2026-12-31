@@ -1,5 +1,7 @@
 package com.farmkart.market_price.repository.entity;
 
+import com.farmkart.starter.common.persistence.FkAuditEntity;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -20,7 +22,7 @@ import java.time.Instant;
  */
 @Entity
 @Table(name = "yard_prices")
-public class YardPrice {
+public class YardPrice extends FkAuditEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

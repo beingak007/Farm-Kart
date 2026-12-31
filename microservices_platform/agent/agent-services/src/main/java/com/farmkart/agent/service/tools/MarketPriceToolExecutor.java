@@ -6,6 +6,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import com.farmkart.agent.service.http.FarmKartApiClient;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+
 @Component
 public class MarketPriceToolExecutor {
 
@@ -41,7 +44,12 @@ public class MarketPriceToolExecutor {
             var node     = mapper.readTree(argsJson);
             String crop  = node.path("cropName").asText();
             String state = node.path("state").asText();
-            String url   = marketPriceUrl + "/api/v1/market-prices/latest?cropName=" + crop + "&state=" + state;
+            // FARM-031: mandi prices moved to the normalized /mandi-prices API
+            // (public read). Commodity matches by contains, newest dates first.
+            String url   = marketPriceUrl + "/api/v1/mandi-prices?commodity="
+                    + URLEncoder.encode(crop, StandardCharsets.UTF_8)
+                    + "&state=" + URLEncoder.encode(state, StandardCharsets.UTF_8)
+                    + "&size=20";
             String response = rest.get(url);
             return response != null ? response : ToolResponseErrors.NO_DATA;
         } catch (Exception ex) {
