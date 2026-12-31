@@ -40,7 +40,7 @@ class YardRequestServiceTest {
     void setUp() {
         requestRepo = mock(YardRequestRepository.class);
         farmerRepo = mock(FarmerRepository.class);
-        service = new YardRequestService(requestRepo, farmerRepo);
+        service = new YardRequestServiceImpl(requestRepo, farmerRepo);
         when(requestRepo.save(any(FarmerYardRequest.class))).thenAnswer(inv -> inv.getArgument(0));
     }
 

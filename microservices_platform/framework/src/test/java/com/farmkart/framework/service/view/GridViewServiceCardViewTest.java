@@ -25,7 +25,7 @@ class GridViewServiceCardViewTest {
 
     private final FrameworkModelRepository modelRepository = mock(FrameworkModelRepository.class);
     private final FrameworkViewRepository viewRepository = mock(FrameworkViewRepository.class);
-    private final GridViewService service = new GridViewService(modelRepository, viewRepository);
+    private final GridViewService service = new GridViewServiceImpl(modelRepository, viewRepository);
 
     @Test
     void cardViewMetadataCarriesLayoutAndSlots() {
