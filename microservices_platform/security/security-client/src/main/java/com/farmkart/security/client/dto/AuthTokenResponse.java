@@ -11,7 +11,7 @@ public record AuthTokenResponse(
         String refreshToken,
         @Schema(description = "Authenticated user ID", example = "101")
         Long userId,
-        @Schema(description = "User role", example = "VENDOR")
+        @Schema(description = "User role", example = "FARMER")
         UserRole role,
         @Schema(description = "True when OTP was sent but login not yet complete (registration flow)")
         boolean otpSent

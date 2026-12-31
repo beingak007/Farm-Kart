@@ -87,7 +87,7 @@ public class AuthService {
         user.setName(request.name());
         user.setEmail(request.email().toLowerCase());
         user.setMobile(request.mobile());
-        user.setRole(request.role() != null ? request.role() : UserRole.VENDOR);
+        user.setRole(UserRole.forSignup(request.role()));
         user.setAuthProvider(AuthProvider.LOCAL);
         if (request.password() != null && !request.password().isBlank()) {
             user.setPasswordHash(passwordEncoder.encode(request.password()));
@@ -125,20 +125,20 @@ public class AuthService {
         }
 
         User user = userRepository.findByMobile(request.mobile())
-                .orElseGet(() -> createMobileUser(request.mobile()));
+                .orElseGet(() -> createMobileUser(request.mobile(), request.role()));
 
         user.setMobileVerified(true);
         userRepository.save(user);
         return issueTokens(user);
     }
 
-    private User createMobileUser(String mobile) {
+    private User createMobileUser(String mobile, UserRole requestedRole) {
         User user = new User();
         user.setAuthProvider(AuthProvider.MOBILE);
-        user.setName("Farmer " + mobile.substring(Math.max(0, mobile.length() - 4)));
+        user.setName("User " + mobile.substring(Math.max(0, mobile.length() - 4)));
         user.setEmail(mobile + "@mobile.farmkart.local");
         user.setMobile(mobile);
-        user.setRole(UserRole.VENDOR);
+        user.setRole(UserRole.forSignup(requestedRole));
         user.setEmailVerified(false);
         user.setMobileVerified(true);
         return userRepository.save(user);

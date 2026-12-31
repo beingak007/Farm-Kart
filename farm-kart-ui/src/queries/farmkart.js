@@ -151,17 +151,78 @@ export function useSmartBookWarehouse() {
   });
 }
 
-export function useMandiPrices(params) {
+// Reference data changes once a day at most — cache it hard.
+const REF_STALE = 30 * 60_000;
+
+export function useMandiStates() {
   const token = useToken();
   return useQuery({
-    queryKey: ['mandi-prices', params],
-    queryFn: ({ signal }) => api.latestMandiPrices(params, token, signal),
+    queryKey: ['mandi', 'states'],
+    queryFn: ({ signal }) => api.mandiStates(token, signal),
+    staleTime: REF_STALE,
+  });
+}
+
+export function useMandiDistricts(stateId) {
+  const token = useToken();
+  return useQuery({
+    queryKey: ['mandi', 'districts', String(stateId)],
+    queryFn: ({ signal }) => api.mandiDistricts(stateId, token, signal),
+    enabled: Boolean(stateId),
+    staleTime: REF_STALE,
+  });
+}
+
+export function useMandiCommodities() {
+  const token = useToken();
+  return useQuery({
+    queryKey: ['mandi', 'commodities'],
+    queryFn: ({ signal }) => api.mandiCommodities(token, signal),
+    staleTime: REF_STALE,
+  });
+}
+
+export function useMandiPriceSearch(params) {
+  const token = useToken();
+  return useQuery({
+    queryKey: ['mandi', 'prices', params],
+    queryFn: ({ signal }) => api.searchMandiPrices(params, token, signal),
+    enabled: Boolean(params),
+    placeholderData: keepPreviousData,
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useMandiDistrictWise(params) {
+  const token = useToken();
+  return useQuery({
+    queryKey: ['mandi', 'district-wise', params],
+    queryFn: ({ signal }) => api.mandiDistrictWise(params, token, signal),
     enabled: Boolean(params),
     staleTime: 10 * 60_000,
   });
 }
 
-/** Yard buying-price board — public read, so guests see it on the explore pages too. */
+export function useMandiPriceHistory(params) {
+  const token = useToken();
+  return useQuery({
+    queryKey: ['mandi', 'history', params],
+    queryFn: ({ signal }) => api.mandiPriceHistory(params, token, signal),
+    enabled: Boolean(params),
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useMandiLastSync() {
+  const token = useToken();
+  return useQuery({
+    queryKey: ['mandi', 'last-sync'],
+    queryFn: ({ signal }) => api.mandiLastSync(token, signal),
+    staleTime: 10 * 60_000,
+  });
+}
+
+/** Yard buying-price board — public read, visible on the explore pages without login. */
 export function useYardPriceBoard(filters = {}) {
   const token = useToken();
   return useQuery({

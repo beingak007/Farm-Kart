@@ -52,7 +52,7 @@ public class OAuthService {
             default -> throw new BusinessException(400, "Unsupported OAuth provider");
         };
 
-        User user = findOrCreateUser(provider, profile);
+        User user = findOrCreateUser(provider, profile, request.role());
         return authService.issueTokensForUser(user);
     }
 
@@ -127,17 +127,17 @@ public class OAuthService {
         return new OAuthProfile(subject, email, name);
     }
 
-    private User findOrCreateUser(AuthProvider provider, OAuthProfile profile) {
+    private User findOrCreateUser(AuthProvider provider, OAuthProfile profile, UserRole requestedRole) {
         return userRepository
                 .findByAuthProviderAndProviderUserId(provider, profile.subject())
-                .orElseGet(() -> linkOrCreateUser(provider, profile));
+                .orElseGet(() -> linkOrCreateUser(provider, profile, requestedRole));
     }
 
-    private User linkOrCreateUser(AuthProvider provider, OAuthProfile profile) {
+    private User linkOrCreateUser(AuthProvider provider, OAuthProfile profile, UserRole requestedRole) {
         return userRepository
                 .findByEmail(profile.email().toLowerCase())
                 .map(existing -> linkExistingUser(existing, provider, profile))
-                .orElseGet(() -> createOAuthUser(provider, profile));
+                .orElseGet(() -> createOAuthUser(provider, profile, requestedRole));
     }
 
     private User linkExistingUser(User user, AuthProvider provider, OAuthProfile profile) {
@@ -151,13 +151,13 @@ public class OAuthService {
         return userRepository.save(user);
     }
 
-    private User createOAuthUser(AuthProvider provider, OAuthProfile profile) {
+    private User createOAuthUser(AuthProvider provider, OAuthProfile profile, UserRole requestedRole) {
         User user = new User();
         user.setAuthProvider(provider);
         user.setProviderUserId(profile.subject());
         user.setName(profile.name());
         user.setEmail(profile.email().toLowerCase());
-        user.setRole(UserRole.VENDOR);
+        user.setRole(UserRole.forSignup(requestedRole));
         user.setEmailVerified(true);
         user.setMobileVerified(false);
         log.info("Created {} user for {}", provider, profile.email());

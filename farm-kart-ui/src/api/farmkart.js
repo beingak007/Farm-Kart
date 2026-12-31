@@ -58,9 +58,21 @@ export const bookWarehouse = (body, token) =>
 export const smartBookWarehouse = (body, token) =>
   call('/warehouses/smart-book', token, { method: 'POST', body });
 
-// ── Mandi prices ────────────────────────────────────────────────────────────
-export const latestMandiPrices = (filters, token, signal) =>
-  call(`/market-prices/latest?${qs(filters)}`, token, { signal });
+// ── Mandi prices (FARM-031: government open data, public reads) ─────────────
+export const mandiStates = (token, signal) => call('/states', token, { signal });
+export const mandiDistricts = (stateId, token, signal) =>
+  call(`/districts?stateId=${stateId}`, token, { signal });
+export const mandiMarkets = (districtId, token, signal) =>
+  call(`/markets?districtId=${districtId}`, token, { signal });
+export const mandiCommodities = (token, signal) => call('/commodities', token, { signal });
+export const searchMandiPrices = (filters, token, signal) =>
+  call(`/mandi-prices?${qs(filters)}`, token, { signal });
+export const mandiDistrictWise = (filters, token, signal) =>
+  call(`/mandi-prices/district-wise?${qs(filters)}`, token, { signal });
+export const mandiPriceHistory = (filters, token, signal) =>
+  call(`/mandi-prices/history?${qs(filters)}`, token, { signal });
+export const mandiLastSync = (token, signal) =>
+  call('/mandi-prices/last-sync', token, { signal });
 export const yardPriceBoard = (filters, token, signal) =>
   call(`/market-prices/yard?${qs(filters)}`, token, { signal });
 export const publishYardPrice = (body, token) =>

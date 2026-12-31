@@ -5,7 +5,7 @@ import { signInWithMicrosoft, msalConfigured } from '../auth/msal';
 
 function GoogleIcon() {
   return (
-    <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true">
+    <svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true">
       <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
       <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
       <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
@@ -25,31 +25,22 @@ function MicrosoftIcon() {
   );
 }
 
-function MobileIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <rect x="6" y="2" width="12" height="20" rx="2" />
-      <line x1="10" y1="18" x2="14" y2="18" />
-    </svg>
-  );
-}
-
+/**
+ * "Or login with" row: round provider buttons (Google, Microsoft) under the
+ * account form — the Yagna-style compact variant. The real GoogleLogin widget
+ * stays hidden and is clicked programmatically.
+ */
 export default function SocialSignIn({
-  googleConfigured,
-  loading,
-  onLoading,
-  onSuccess,
-  onError,
-  onMobileClick,
-  onPasswordClick,
+  googleConfigured, loading, onLoading, onSuccess, onError,
+  role, dividerLabel = 'Or login with',
 }) {
   const googleWrapRef = useRef(null);
 
-  const handleGoogleSuccess = async (credentialResponse) => {
+  const handleGoogleSuccess = async ({ credential }) => {
     onLoading(true);
     onError('');
     try {
-      const data = await oauthLogin('GOOGLE', { idToken: credentialResponse.credential });
+      const data = await oauthLogin('GOOGLE', { idToken: credential }, role);
       onSuccess(data);
     } catch (err) {
       onError(err.message);
@@ -63,7 +54,7 @@ export default function SocialSignIn({
     onError('');
     try {
       const accessToken = await signInWithMicrosoft();
-      const data = await oauthLogin('MICROSOFT', { accessToken });
+      const data = await oauthLogin('MICROSOFT', { accessToken }, role);
       onSuccess(data);
     } catch (err) {
       onError(err.message);
@@ -96,47 +87,30 @@ export default function SocialSignIn({
         )}
       </div>
 
-      <button
-        type="button"
-        className="btn-social btn-google"
-        onClick={triggerGoogle}
-        disabled={loading}
-      >
-        <GoogleIcon />
-        Continue with Google
-      </button>
+      <div className="social-divider"><span>{dividerLabel}</span></div>
 
-      <button
-        type="button"
-        className="btn-social btn-microsoft"
-        onClick={handleMicrosoft}
-        disabled={loading || !msalConfigured}
-        title={!msalConfigured ? 'Set VITE_MS_CLIENT_ID in .env' : undefined}
-      >
-        <MicrosoftIcon />
-        Continue with Microsoft
-      </button>
-
-      <div className="social-divider">
-        <span>or</span>
-      </div>
-
-      <button
-        type="button"
-        className="btn-social btn-mobile"
-        onClick={onMobileClick}
-        disabled={loading}
-      >
-        <MobileIcon />
-        Continue with Mobile Number
-      </button>
-
-      <p className="login-existing">
-        Already have an account?{' '}
-        <button type="button" className="link-btn" onClick={onPasswordClick} disabled={loading}>
-          Sign in with username &amp; password
+      <div className="social-icon-row">
+        <button
+          type="button"
+          className="btn-social-icon"
+          onClick={triggerGoogle}
+          disabled={loading}
+          title="Continue with Google"
+          aria-label="Continue with Google"
+        >
+          <GoogleIcon />
         </button>
-      </p>
+        <button
+          type="button"
+          className="btn-social-icon"
+          onClick={handleMicrosoft}
+          disabled={loading || !msalConfigured}
+          title={msalConfigured ? 'Continue with Microsoft' : 'Set VITE_MS_CLIENT_ID in .env'}
+          aria-label="Continue with Microsoft"
+        >
+          <MicrosoftIcon />
+        </button>
+      </div>
     </div>
   );
 }

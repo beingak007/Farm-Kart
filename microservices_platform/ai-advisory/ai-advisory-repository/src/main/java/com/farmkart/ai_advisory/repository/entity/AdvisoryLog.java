@@ -1,5 +1,7 @@
 package com.farmkart.ai_advisory.repository.entity;
 
+import com.farmkart.starter.common.persistence.FkAuditEntity;
+
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -7,7 +9,7 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "advisory_logs")
-public class AdvisoryLog {
+public class AdvisoryLog extends FkAuditEntity {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

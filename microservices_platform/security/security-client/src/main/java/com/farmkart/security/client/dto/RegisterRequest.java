@@ -15,7 +15,8 @@ public record RegisterRequest(
         @NotBlank @Email String email,
         @Schema(description = "10-digit mobile number", example = "9876543210")
         @NotBlank @Pattern(regexp = "^\\+?[0-9]{10,15}$") String mobile,
-        @Schema(description = "User role (defaults to VENDOR)", example = "VENDOR")
+        @Schema(description = "Account type: BUYER, FARMER, YARD_OWNER or WAREHOUSE_OWNER (defaults to BUYER)",
+                example = "FARMER")
         UserRole role,
         @Schema(description = "Password (min 8 characters, optional for OTP-only accounts)", example = "SecurePass123")
         @Size(min = 8, max = 100) String password

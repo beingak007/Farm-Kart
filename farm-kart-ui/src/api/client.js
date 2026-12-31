@@ -64,19 +64,30 @@ export async function resetPassword(username, otp, newPassword) {
   });
 }
 
-export async function oauthLogin(provider, { idToken, accessToken }) {
-  return securityRequest('/auth/oauth/login', {
+/** Registers and signs in (the backend answers with tokens). */
+export async function register({ name, email, mobile, role, password }) {
+  return securityRequest('/auth/register', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ provider, idToken, accessToken }),
+    body: JSON.stringify({ name, email, mobile, role, password }),
   });
 }
 
-export async function verifyOtp(mobile, otp) {
+/** `role` only matters when this login creates the account; existing accounts keep theirs. */
+export async function oauthLogin(provider, { idToken, accessToken }, role) {
+  return securityRequest('/auth/oauth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ provider, idToken, accessToken, role }),
+  });
+}
+
+/** `role` only matters when this number is new; existing accounts keep theirs. */
+export async function verifyOtp(mobile, otp, role) {
   return securityRequest('/auth/verify-otp', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ mobile, otp }),
+    body: JSON.stringify({ mobile, otp, role }),
   });
 }
 

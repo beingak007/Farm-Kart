@@ -1,5 +1,7 @@
 package com.farmkart.agent.repository.entity;
 
+import com.farmkart.starter.common.persistence.FkAuditEntity;
+
 import jakarta.persistence.*;
 import java.time.Instant;
 
@@ -8,7 +10,7 @@ import java.time.Instant;
 @Table(name = "agent_messages", indexes = {
     @Index(name = "idx_agent_msg_session", columnList = "session_id")
 })
-public class AgentMessage {
+public class AgentMessage extends FkAuditEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

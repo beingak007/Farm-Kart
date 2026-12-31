@@ -35,3 +35,20 @@ export const canSeeWarehouses = (role) =>
   isAdmin(role) || isWarehouseOwner(role) || isFarmSide(role) || isYardSide(role);
 export const canUseYardRequests = (role) => isAdmin(role) || isFarmSide(role) || isYardSide(role);
 export const canUploadSheets = (role) => isAdmin(role) || UPLOADERS.has(role);
+
+/** Display names — what people are actually called in the UI, never raw enum codes. */
+const ROLE_LABELS = Object.freeze({
+  [ROLES.MASTER_ADMIN]: 'Admin',
+  [ROLES.ADMIN]: 'Admin',
+  [ROLES.FARMER]: 'Farmer',
+  [ROLES.YARD_OWNER]: 'Yard owner',
+  [ROLES.WAREHOUSE_OWNER]: 'Warehouse owner',
+  [ROLES.VENDOR]: 'Farmer', // legacy farm-side alias
+  [ROLES.SELLER]: 'Farmer', // legacy farm-side alias
+  [ROLES.RESELLER]: 'Farmer', // legacy farm-side alias
+  [ROLES.DISTRIBUTOR]: 'Yard owner', // legacy yard-side alias
+  [ROLES.BUYER]: 'Buyer',
+  [ROLES.CUSTOMER]: 'Buyer', // legacy buyer alias
+});
+
+export const roleLabel = (role) => ROLE_LABELS[role] ?? '';

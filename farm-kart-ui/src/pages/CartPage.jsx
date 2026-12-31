@@ -9,7 +9,7 @@ import { useStored } from '../queries/useStored';
 export default function CartPage() {
   const { auth, isAuthenticated } = useAuth();
   const cart = useCart();
-  // Guests can fill a cart; ordering is where login starts.
+  // A cart fills without login; ordering is where login starts.
   const [, setOrderIds] = useStored(`farmkart_orders_${auth?.userId ?? 'guest'}`, []);
   const [address, setAddress] = useState('');
   const createOrder = useCreateOrder();
