@@ -3,6 +3,7 @@ package com.farmkart.starter.common.security;
 import com.farmkart.starter.common.enums.UserRoleEnum;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.MalformedJwtException;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -19,6 +20,15 @@ import java.util.UUID;
  */
 @Component
 public class FkJwtTokenService {
+
+    /**
+     * A legitimate FarmKart HS256 token is well under 1 KB; anything larger is
+     * rejected before it reaches the jjwt parser. Guards against oversized or
+     * compressed-payload tokens (CVE-2026-142242 class: JWE decompression
+     * bombs — we only ever parse signed JWS, never encrypted JWE, and this
+     * cap bounds parser input regardless of library behavior).
+     */
+    static final int MAX_TOKEN_LENGTH = 4096;
 
     private final SecretKey secretKey;
     private final long accessTokenExpiryMinutes;
@@ -43,6 +53,9 @@ public class FkJwtTokenService {
     }
 
     public FkJwtClaims parse(String token) {
+        if (token == null || token.length() > MAX_TOKEN_LENGTH) {
+            throw new MalformedJwtException("JWT missing or exceeds maximum allowed length");
+        }
         Claims claims = Jwts.parser()
                 .verifyWith(secretKey)
                 .build()
