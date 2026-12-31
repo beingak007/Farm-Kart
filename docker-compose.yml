@@ -74,6 +74,9 @@ services:
       POSTGRES_DATASOURCE_URL: jdbc:postgresql://postgres:5432/farmkart_framework
       POSTGRES_DATASOURCE_USERNAME: farmkart
       POSTGRES_DATASOURCE_PASSWORD: farmkart
+      APP_POSTGRES_DB_URL: jdbc:postgresql://postgres:5432/farmkart_app
+      APP_POSTGRES_DB_USER: farmkart
+      APP_POSTGRES_DB_PASS: farmkart
       WAREHOUSE_APP_DB_URL: jdbc:postgresql://postgres:5432/farmkart_warehouse_app
       WAREHOUSE_APP_DB_USER: farmkart
       WAREHOUSE_APP_DB_PASS: farmkart
