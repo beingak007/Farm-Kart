@@ -73,26 +73,26 @@ EUREKA_OPTS="-DEUREKA_ENABLED=${EUREKA_ENABLED} -DEUREKA_SERVER_URL=${EUREKA_SER
 
 # 1) Eureka first so clients can register
 start_service "fk-discovery" \
-    "$BOOT/discovery-service/discovery-service-rest/target/discovery-service-rest-*.jar" \
+    "$BOOT/discovery-service/target/discovery-service-*.jar" \
     "${PROFILE_OPTS}"
 sleep 3
 
 # 2) Domain services
 start_service "fk-app" \
-    "$BOOT/farm-kart-app/farm-kart-app-rest/target/farm-kart-app-rest-*.jar" \
+    "$BOOT/farm-kart-app/target/farm-kart-app-*-exec.jar" \
     "${PROFILE_OPTS} ${EUREKA_OPTS} -DMYSQL_DATASOURCE_URL=jdbc:mysql://$DB_HOST:$DB_PORT/farmkart?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true -DMYSQL_DATASOURCE_USERNAME=$DB_USER -DMYSQL_DATASOURCE_PASSWORD=$DB_PASS"
 
 # security-service shares the farmkart schema that fk-app migrates: start it after fk-app
 start_service "fk-security" \
-    "$BOOT/security/security-rest/target/security-rest-*.jar" \
+    "$BOOT/security/target/security-*.jar" \
     "${PROFILE_OPTS} ${EUREKA_OPTS} -DMYSQL_DATASOURCE_URL=jdbc:mysql://$DB_HOST:$DB_PORT/farmkart?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true -DMYSQL_DATASOURCE_USERNAME=$DB_USER -DMYSQL_DATASOURCE_PASSWORD=$DB_PASS"
 
 start_service "fk-notification" \
-    "$BOOT/notification/notification-rest/target/notification-rest-*.jar" \
+    "$BOOT/notification/target/notification-*.jar" \
     "${PROFILE_OPTS} ${EUREKA_OPTS} -DNOTIF_DB_URL=jdbc:mysql://$DB_HOST:$DB_PORT/farmkart_notification?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true -DNOTIF_DB_USER=$DB_USER -DNOTIF_DB_PASS=$DB_PASS"
 
 start_service "fk-agent" \
-    "$BOOT/agent/agent-rest/target/agent-rest-*.jar" \
+    "$BOOT/agent/target/agent-*.jar" \
     "${PROFILE_OPTS} ${EUREKA_OPTS} -DAGENT_DB_URL=jdbc:mysql://$DB_HOST:$DB_PORT/farmkart_agent?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true -DAGENT_DB_USER=$DB_USER -DAGENT_DB_PASS=$DB_PASS -DOPENAI_API_KEY=${OPENAI_API_KEY:-}"
 
 # 3) API Gateway (lb:// via Eureka). For no-Eureka local: GATEWAY_STATIC=1
@@ -101,7 +101,7 @@ if [[ "${GATEWAY_STATIC:-0}" == "1" ]]; then
     GATEWAY_PROFILE="${SPRING_PROFILE},static-routing"
 fi
 start_service "fk-gateway" \
-    "$BOOT/api-gateway/api-gateway-rest/target/api-gateway-rest-*.jar" \
+    "$BOOT/api-gateway/target/api-gateway-*.jar" \
     "-Dspring.profiles.active=${GATEWAY_PROFILE} ${EUREKA_OPTS}"
 
 # ── UI ────────────────────────────────────────────────────────────────────────

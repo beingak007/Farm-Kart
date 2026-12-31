@@ -174,12 +174,12 @@ FARM_CART_MICROSERVICE/
 │   │
 │   ├── farm-kart-app/              ← Farm Kart App (runnable, port 8080)
 │   │                                boots ALL domain modules below
-│   │   ├── farm-kart-app-client
-│   │   ├── farm-kart-app-repository
-│   │   ├── farm-kart-app-services
-│   │   └── farm-kart-app-rest
+│   │   ├── farm-kart-app
+│   │   ├── farm-kart-app
+│   │   ├── farm-kart-app
+│   │   └── farm-kart-app
 │   ├── farmer/                   ← Farmer domain module     (merged into :8080)
-│   │   ├── farmer-client / farmer-repository / farmer-services / farmer-rest
+│   │   ├── farmer / farmer / farmer / farmer
 │   ├── buyer/                    ← Buyer domain module      (merged into :8080)
 │   ├── logistics/                ← Logistics domain module  (merged into :8080)
 │   ├── warehouse/                ← Warehouse domain module  (merged into :8080)
@@ -193,9 +193,9 @@ FARM_CART_MICROSERVICE/
 │   ├── agent/                  ← AI Agent Service     (separate, port 8091)
 │   │
 │   ├── discovery-service/      ← Eureka registry      (port 8084)
-│   │   └── discovery-service-rest/
+│   │   └── discovery-service/
 │   ├── api-gateway/            ← Spring Cloud Gateway (port 8079)
-│   │   └── api-gateway-rest/
+│   │   └── api-gateway/
 │   │
 │   ├── elasticsearch-manager/      ← Elasticsearch index mappings
 │   ├── architecture-tests/         ← ArchUnit boundary guardrails (build-failing)
@@ -363,10 +363,10 @@ each `-repository` module, in the engine-first layout
 | DB | Owner | Migration Paths |
 |---|---|---|
 | farmkart (MySQL) | Farm Kart App | `db/migration/mysql/{core, farmer, buyer, logistics, warehouse, market_price, admin, product_catalog, reporting, ai_advisory}` |
-| farmkart_framework (PostgreSQL) | Farm Kart App (framework datasource) | `db/migration/postgresql/framework` |
-| farmkart_warehouse_app (PostgreSQL) | Farm Kart App (warehouse-app datasource) | `db/migration/postgresql/warehouse_app` |
-| farmkart_notification (MySQL) | Notification Service | `db/migration/mysql/notification` |
-| farmkart_agent (MySQL) | Agent Service | `db/migration/mysql/agent` |
+| farmkart_framework (PostgreSQL) | Farm Kart App (framework datasource) | `db/migration/postgresql/farmkart_framework/framework` |
+| farmkart_warehouse_app (PostgreSQL) | Farm Kart App (warehouse-app datasource) | `db/migration/postgresql/farmkart_warehouse_app/warehouse_app` |
+| farmkart_notification (MySQL) | Notification Service | `db/migration/mysql/farmkart_main/notification` |
+| farmkart_agent (MySQL) | Agent Service | `db/migration/mysql/farmkart_agent/agent` |
 
 Flyway settings (all services): `baseline-on-migrate`, `out-of-order`, `validate-on-migrate: true`.
 
@@ -478,8 +478,8 @@ Every microservice uses `application.yml` (base) + profile-specific overrides:
 
 ```bash
 # Single service (JAR)
-java -jar farm-kart-app-rest.jar --spring.profiles.active=dev
-java -jar farm-kart-app-rest.jar --spring.profiles.active=prod
+java -jar farm-kart-app.jar --spring.profiles.active=dev
+java -jar farm-kart-app.jar --spring.profiles.active=prod
 
 # Docker
 SPRING_PROFILES_ACTIVE=prod docker compose up farm-kart-app

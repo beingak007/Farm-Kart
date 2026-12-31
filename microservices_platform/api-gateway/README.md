@@ -8,8 +8,8 @@
 #
 # Requires discovery-service (Eureka) on :8084 unless profile `static-routing` is active.
 #
-# Build:  cd microservices_platform && mvn -pl api-gateway/api-gateway-rest -am package
-# Run:    java -jar api-gateway/api-gateway-rest/target/api-gateway-rest-*.jar
+# Build:  cd microservices_platform && mvn -pl api-gateway -am package
+# Run:    java -jar api-gateway/target/api-gateway-*.jar
 #
 # Static local (no Eureka):
 #   java -jar ... --spring.profiles.active=dev,static-routing

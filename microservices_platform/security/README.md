@@ -16,9 +16,9 @@ path lives here:
 
 | Module | Contents |
 |---|---|
-| `security-client` | Auth DTOs (`com.farmkart.security.client.dto`) |
-| `security-services` | `AuthService`, `OtpService`, `OAuthService`, `SsoService` (stub), `JwtUtil` |
-| `security-rest` | Bootable app on port **8093**, context path `/security-service` |
+| `security` | Auth DTOs (`com.farmkart.security.client.dto`) |
+| `security` | `AuthService`, `OtpService`, `OAuthService`, `SsoService` (stub), `JwtUtil` |
+| `security` | Bootable app on port **8093**, context path `/security-service` |
 
 ## Dependencies
 
@@ -102,7 +102,7 @@ migrations haven't run yet → do the step above.
 1. Open `microservices_platform/pom.xml` as a Maven project.
 2. Run Configuration → **Spring Boot** → main class
    `com.farmkart.security.rest.SecurityServiceApplication`
-   (module `security-rest`).
+   (module `security`).
 3. Active profiles: `dev`.
 4. Environment variables: point the *EnvFile* plugin at `dev-local.env.example`
    (repo root), or paste its contents. **Do not skip this** — otherwise the IDE
@@ -129,7 +129,7 @@ curl -s http://localhost:8093/security-service/actuator/health
 ```
 
 Startup shows the `SECURITY` ASCII banner from
-`security-rest/src/main/resources/banner.txt`.
+`security/src/main/resources/banner.txt`.
 
 ### Debug tips
 
@@ -242,7 +242,7 @@ curl -s http://localhost:8080/farm-kart/api/v1/products \
 ```bash
 scripts/dev-run.sh security          # from the repo root
 # or
-./mvnw -pl security/security-rest spring-boot:run -Dspring-boot.run.profiles=dev
+./mvnw -pl security spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
 Swagger UI: http://localhost:8093/security-service/swagger-ui.html

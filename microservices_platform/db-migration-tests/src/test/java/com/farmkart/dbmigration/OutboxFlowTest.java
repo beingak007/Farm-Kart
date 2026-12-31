@@ -124,7 +124,7 @@ class OutboxFlowTest {
 
     private static void migrateCoreContext(DataSource ds) {
         FlywayMigrationDefaults
-                .loadForContext(ds, "flyway_schema_history_core", "classpath:db/migration/mysql/core")
+                .loadForContext(ds, "flyway_schema_history_core", "classpath:db/migration/mysql/farmkart_main/core")
                 .migrate();
     }
 

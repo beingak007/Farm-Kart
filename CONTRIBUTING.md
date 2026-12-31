@@ -68,7 +68,7 @@ cd microservices_platform
 mvn clean install -DskipTests
 
 # Run the main app directly
-cd microservices_platform/farm-kart-app/farm-kart-app-rest
+cd microservices_platform/farm-kart-app
 mvn spring-boot:run
 ```
 

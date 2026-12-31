@@ -26,12 +26,12 @@ class PostgresMigrationTest {
     void frameworkDatabaseMigratesFromZeroAndRevalidates() throws Exception {
         DataSource ds = databaseDataSource("farmkart_framework");
 
-        FlywayMigrationDefaults.load(ds, "classpath:db/migration/postgresql/framework").migrate();
+        FlywayMigrationDefaults.load(ds, "classpath:db/migration/postgresql/farmkart_framework/framework").migrate();
 
         assertThat(MigrationTestSupport.tableExists(ds, "fk_models")).isTrue();
         assertThat(MigrationTestSupport.tableExists(ds, "fk_views")).isTrue();
         assertThatCode(() ->
-                FlywayMigrationDefaults.load(ds, "classpath:db/migration/postgresql/framework").migrate())
+                FlywayMigrationDefaults.load(ds, "classpath:db/migration/postgresql/farmkart_framework/framework").migrate())
                 .doesNotThrowAnyException();
     }
 
@@ -39,7 +39,7 @@ class PostgresMigrationTest {
     void warehouseAppDatabaseMigratesFromZero() throws Exception {
         DataSource ds = databaseDataSource("farmkart_warehouse_app");
 
-        FlywayMigrationDefaults.load(ds, "classpath:db/migration/postgresql/warehouse_app").migrate();
+        FlywayMigrationDefaults.load(ds, "classpath:db/migration/postgresql/farmkart_warehouse_app/warehouse_app").migrate();
 
         assertThat(MigrationTestSupport.tableExists(ds, "warehouse_photos")).isTrue();
         assertThat(MigrationTestSupport.tableExists(ds, "warehouse_booking_live")).isTrue();

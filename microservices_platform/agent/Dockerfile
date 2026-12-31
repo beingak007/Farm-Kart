@@ -2,11 +2,11 @@ FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
 
 COPY . .
-RUN mvn clean package -DskipTests -pl agent/agent-rest -am
+RUN mvn clean package -DskipTests -pl agent -am
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /home
-COPY --from=build /app/agent/agent-rest/target/agent-rest-*.jar app.jar
+COPY --from=build /app/agent/target/agent-*.jar app.jar
 COPY farm-kart-app/docker-entrypoint.sh docker-entrypoint.sh
 RUN chmod +x /home/docker-entrypoint.sh
 EXPOSE 8091

@@ -5,8 +5,8 @@ APMC/mandi market the Government of India open-data feed reports — stored
 normalized, served over public REST APIs, and shown on the `/prices` dashboard.
 
 Merged domain module of **farm-kart-app** (port 8080, context `/farm-kart`):
-`market-price-client` (DTOs) → `market-price-repository` (entities, Flyway) →
-`market-price-services` (ingestion + queries) → `market-price-rest` (controllers).
+`market-price` (DTOs) → `market-price` (entities, Flyway) →
+`market-price` (ingestion + queries) → `market-price` (controllers).
 The yard price board (FARM-029) also lives here and is unchanged.
 
 ## Data source
@@ -118,7 +118,7 @@ market-wise rows. Footer shows source + last-sync freshness and attribution.
 
 ```bash
 cd microservices_platform
-JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./mvnw test -pl market-price/market-price-services
+JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./mvnw test -pl market-price
 ```
 
 `MandiPriceIngestionServiceTest` covers the accuracy rules (rejection, NULL

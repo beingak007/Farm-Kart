@@ -43,26 +43,26 @@ public class CreateMigrationMojo extends AbstractMojo {
 
     /** Context name → migration directory relative to the reactor root. */
     private static final Map<String, String> CONTEXT_DIRS = Map.ofEntries(
-            Map.entry("core", "farm-kart-app/farm-kart-app-repository/src/main/resources/db/migration/mysql/core"),
-            Map.entry("farmer", "farmer/farmer-repository/src/main/resources/db/migration/mysql/farmer"),
-            Map.entry("buyer", "buyer/buyer-repository/src/main/resources/db/migration/mysql/buyer"),
-            Map.entry("logistics", "logistics/logistics-repository/src/main/resources/db/migration/mysql/logistics"),
-            Map.entry("warehouse", "warehouse/warehouse-repository/src/main/resources/db/migration/mysql/warehouse"),
+            Map.entry("core", "db-migration/src/main/resources/db/migration/mysql/farmkart_main/core"),
+            Map.entry("farmer", "db-migration/src/main/resources/db/migration/mysql/farmkart_main/farmer"),
+            Map.entry("buyer", "db-migration/src/main/resources/db/migration/mysql/farmkart_main/buyer"),
+            Map.entry("logistics", "db-migration/src/main/resources/db/migration/mysql/farmkart_main/logistics"),
+            Map.entry("warehouse", "db-migration/src/main/resources/db/migration/mysql/farmkart_warehouse/warehouse"),
             Map.entry("market_price",
-                    "market-price/market-price-repository/src/main/resources/db/migration/mysql/market_price"),
-            Map.entry("admin", "admin/admin-repository/src/main/resources/db/migration/mysql/admin"),
+                    "db-migration/src/main/resources/db/migration/mysql/farmkart_main/market_price"),
+            Map.entry("admin", "db-migration/src/main/resources/db/migration/mysql/farmkart_main/admin"),
             Map.entry("product_catalog",
-                    "product-catalog/product-catalog-repository/src/main/resources/db/migration/mysql/product_catalog"),
-            Map.entry("reporting", "reporting/reporting-repository/src/main/resources/db/migration/mysql/reporting"),
+                    "db-migration/src/main/resources/db/migration/mysql/farmkart_main/product_catalog"),
+            Map.entry("reporting", "db-migration/src/main/resources/db/migration/mysql/farmkart_main/reporting"),
             Map.entry("ai_advisory",
-                    "ai-advisory/ai-advisory-repository/src/main/resources/db/migration/mysql/ai_advisory"),
+                    "db-migration/src/main/resources/db/migration/mysql/farmkart_main/ai_advisory"),
             Map.entry("notification",
-                    "notification/notification-repository/src/main/resources/db/migration/mysql/notification"),
-            Map.entry("agent", "agent/agent-repository/src/main/resources/db/migration/mysql/agent"),
+                    "db-migration/src/main/resources/db/migration/mysql/farmkart_main/notification"),
+            Map.entry("agent", "db-migration/src/main/resources/db/migration/mysql/farmkart_agent/agent"),
             Map.entry("framework",
-                    "framework/framework-repository/src/main/resources/db/migration/postgresql/framework"),
+                    "db-migration/src/main/resources/db/migration/postgresql/farmkart_framework/framework"),
             Map.entry("warehouse_app",
-                    "warehouse/warehouse-repository/src/main/resources/db/migration/postgresql/warehouse_app"));
+                    "db-migration/src/main/resources/db/migration/postgresql/farmkart_warehouse_app/warehouse_app"));
 
     /** Target engine: {@code mysql} or {@code postgresql}. */
     @Parameter(property = "database", required = true)

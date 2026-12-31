@@ -23,6 +23,7 @@
         <module>farm-kart-contracts</module>
         <module>migration-maven-plugin</module>
         <module>starter-common</module>
+        <module>db-migration</module>
         <module>common-rest</module>
         <module>framework</module>
         <!-- Core farm-kart-app service -->
@@ -159,6 +160,11 @@
             </dependency>
             <dependency>
                 <groupId>com.farmkart</groupId>
+                <artifactId>db-migration</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.farmkart</groupId>
                 <artifactId>starter-common</artifactId>
                 <version>${project.version}</version>
             </dependency>
@@ -169,269 +175,72 @@
             </dependency>
             <dependency>
                 <groupId>com.farmkart</groupId>
-                <artifactId>framework-client</artifactId>
+                <artifactId>framework</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.farmkart</groupId>
-                <artifactId>framework-repository</artifactId>
+                <artifactId>farm-kart-app</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.farmkart</groupId>
-                <artifactId>framework-services</artifactId>
+                <artifactId>farmer</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.farmkart</groupId>
-                <artifactId>farm-kart-app-client</artifactId>
+                <artifactId>buyer</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.farmkart</groupId>
-                <artifactId>farm-kart-app-repository</artifactId>
+                <artifactId>logistics</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.farmkart</groupId>
-                <artifactId>farm-kart-app-services</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <!-- Farmer service -->
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>farmer-client</artifactId>
+                <artifactId>warehouse</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.farmkart</groupId>
-                <artifactId>farmer-rest</artifactId>
+                <artifactId>market-price</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.farmkart</groupId>
-                <artifactId>farmer-repository</artifactId>
+                <artifactId>product-catalog</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.farmkart</groupId>
-                <artifactId>farmer-services</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <!-- Buyer service -->
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>buyer-client</artifactId>
+                <artifactId>notification</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.farmkart</groupId>
-                <artifactId>buyer-repository</artifactId>
+                <artifactId>reporting</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.farmkart</groupId>
-                <artifactId>buyer-services</artifactId>
+                <artifactId>ai-advisory</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.farmkart</groupId>
-                <artifactId>buyer-rest</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <!-- Logistics service -->
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>logistics-client</artifactId>
+                <artifactId>admin</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.farmkart</groupId>
-                <artifactId>logistics-repository</artifactId>
+                <artifactId>security</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.farmkart</groupId>
-                <artifactId>logistics-services</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>logistics-rest</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <!-- Warehouse service -->
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>warehouse-client</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>warehouse-repository</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>warehouse-services</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>warehouse-rest</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <!-- Market Price service -->
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>market-price-client</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>market-price-repository</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>market-price-services</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>market-price-rest</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <!-- Product Catalog service -->
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>product-catalog-client</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>product-catalog-repository</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>product-catalog-services</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>product-catalog-rest</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <!-- Notification service -->
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>notification-client</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>notification-repository</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>notification-services</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <!-- Reporting service -->
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>reporting-client</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>reporting-repository</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>reporting-services</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>reporting-rest</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <!-- AI Advisory service -->
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>ai-advisory-client</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>ai-advisory-repository</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>ai-advisory-services</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>ai-advisory-rest</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <!-- Admin service -->
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>admin-client</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>admin-repository</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>admin-services</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>admin-rest</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <!-- Security service -->
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>security-client</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>security-services</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>security-rest</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <!-- Agent service -->
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>agent-client</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>agent-repository</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.farmkart</groupId>
-                <artifactId>agent-services</artifactId>
+                <artifactId>agent</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -459,7 +268,7 @@
                 <artifactId>swagger-annotations-jakarta</artifactId>
                 <version>2.2.52</version>
             </dependency>
-        </dependencies>
+    </dependencies>
     </dependencyManagement>
 
     <build>

@@ -21,78 +21,76 @@
     </description>
 
     <dependencies>
-        <!-- Migration runner under test -->
+        <!-- All Flyway SQL lives in the central db-migration module -->
+        <dependency>
+            <groupId>com.farmkart</groupId>
+            <artifactId>db-migration</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.farmkart</groupId>
             <artifactId>starter-common</artifactId>
             <scope>test</scope>
         </dependency>
-
-        <!-- Outbox relay under test needs KafkaTemplate (optional in starter-common) -->
         <dependency>
             <groupId>org.springframework.kafka</groupId>
             <artifactId>spring-kafka</artifactId>
             <scope>test</scope>
         </dependency>
-
-        <!-- Migration SQL resources per context -->
         <dependency>
             <groupId>com.farmkart</groupId>
-            <artifactId>farm-kart-app-repository</artifactId>
+            <artifactId>farm-kart-app</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>com.farmkart</groupId>
-            <artifactId>farmer-repository</artifactId>
+            <artifactId>farmer</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>com.farmkart</groupId>
-            <artifactId>buyer-repository</artifactId>
+            <artifactId>buyer</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>com.farmkart</groupId>
-            <artifactId>logistics-repository</artifactId>
+            <artifactId>logistics</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>com.farmkart</groupId>
-            <artifactId>warehouse-repository</artifactId>
+            <artifactId>warehouse</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>com.farmkart</groupId>
-            <artifactId>market-price-repository</artifactId>
+            <artifactId>market-price</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>com.farmkart</groupId>
-            <artifactId>admin-repository</artifactId>
+            <artifactId>admin</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>com.farmkart</groupId>
-            <artifactId>product-catalog-repository</artifactId>
+            <artifactId>product-catalog</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>com.farmkart</groupId>
-            <artifactId>reporting-repository</artifactId>
+            <artifactId>reporting</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>com.farmkart</groupId>
-            <artifactId>ai-advisory-repository</artifactId>
+            <artifactId>ai-advisory</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>com.farmkart</groupId>
-            <artifactId>framework-repository</artifactId>
+            <artifactId>framework</artifactId>
             <scope>test</scope>
         </dependency>
-
-        <!-- JDBC drivers + DataSource support -->
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
@@ -108,8 +106,6 @@
             <artifactId>spring-boot-starter-jdbc</artifactId>
             <scope>test</scope>
         </dependency>
-
-        <!-- Test harness -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
